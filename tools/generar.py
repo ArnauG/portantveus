@@ -38,6 +38,18 @@ def isbn_guions(i):
     # 978-84-09-XXXXX-X (prefix d'agència espanyola 84-09, 5 dígits de títol)
     return f"{i[0:3]}-{i[3:5]}-{i[5:7]}-{i[7:12]}-{i[12]}" if len(i) == 13 else i
 
+MESOS = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost",
+         "setembre", "octubre", "novembre", "desembre"]
+
+def data_cat(d):
+    """'2027-01-13' -> '13 de gener de 2027' (les dates parcials es deixen com estan)."""
+    d = str(d)
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", d)
+    if not m:
+        return d
+    mes = MESOS[int(m.group(2)) - 1]
+    return f"{int(m.group(3))} {'d' + chr(39) if mes[0] in 'aeiou' else 'de '}{mes} de {m.group(1)}"
+
 def jsonld(obj):
     return ('<script type="application/ld+json">\n'
             + json.dumps(obj, ensure_ascii=False, indent=2)
@@ -111,6 +123,19 @@ def llibre_schema(b, complet=True):
         o["audience"] = {"@type": "PeopleAudience", "suggestedMinAge": b.get("edat_min"),
                          "suggestedMaxAge": b.get("edat_max")}
         o["audience"] = {k: v for k, v in o["audience"].items() if v}
+    rv = b.get("reserva") or {}
+    if rv.get("actiu") and not b.get("on_comprar"):
+        of = {"@type": "Offer", "url": f"{url}#reserva",
+              "availability": ("https://schema.org/PreOrder" if b.get("estat") == "properament"
+                               else "https://schema.org/InStock"),
+              "seller": {"@id": f"{BASE}/#organization"}}
+        if b.get("data_publicacio"): of["availabilityStarts"] = str(b["data_publicacio"])
+        if rv.get("preu"): of.update(price=str(rv["preu"]), priceCurrency="EUR")
+        if rv.get("enviament"):
+            of["shippingDetails"] = {"@type": "OfferShippingDetails",
+                "shippingRate": {"@type": "MonetaryAmount", "value": str(rv["enviament"]), "currency": "EUR"},
+                "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in ("ES", "PT")]}
+        o["offers"] = of
     if b.get("on_comprar"):
         o["offers"] = [{"@type": "Offer", "url": x["url"], "seller": {"@type": "Organization", "name": x["nom"]},
                         "availability": "https://schema.org/InStock",
@@ -175,6 +200,37 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .persona-foto{margin:0}
 .credit-foto{font-family:'Poppins',sans-serif;font-size:.68rem;letter-spacing:.06em;color:var(--muted);margin-top:.5rem}
 .fitxa-img.paper{background:#FAF9F7;border:1px solid var(--border)}
+.reserva{scroll-margin-top:90px;background:var(--offwhite);border:1px solid var(--border);border-radius:18px;padding:2rem;margin-top:2.5rem;position:relative;overflow:hidden}
+.reserva::before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--gold),var(--orange),var(--rust),var(--red))}
+.reserva h2{font-size:1.45rem;margin:.4rem 0 .5rem}
+.reserva .data-sortida{display:inline-flex;align-items:center;gap:.5rem;font-family:'Poppins',sans-serif;font-weight:600;font-size:.8rem;color:var(--rust);background:#fff;border:1px solid var(--border);border-radius:50px;padding:.35rem .9rem;margin-bottom:.8rem}
+.reserva .data-sortida::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--rust)}
+.reserva .preu{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1.2rem;margin:.2rem 0 .8rem;font-size:.9rem;color:var(--sepia)}
+.reserva .preu strong{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.7rem;color:var(--ink)}
+.reserva .preu strong small{font-size:.7rem;font-weight:600;letter-spacing:.14em;color:var(--muted);margin-left:.3rem}
+.reserva .nota{font-size:.88rem;color:var(--sepia);margin-bottom:1.4rem}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.1rem}
+.form .ple{grid-column:1/-1}
+.form label,.form legend{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.form input[type=text],.form input[type=email],.form input[type=tel],.form input[type=number],.form select,.form textarea{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1px solid #D9D2C7;border-radius:10px;padding:.65rem .8rem;transition:border-color .2s,box-shadow .2s}
+.form textarea{min-height:5.5rem;resize:vertical}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,130,31,.18)}
+.form fieldset{border:0}
+.opcions{display:flex;flex-wrap:wrap;gap:.6rem}
+.opcions label{display:flex;align-items:center;gap:.5rem;margin:0;font-family:'Inter',sans-serif;font-weight:400;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ink);background:#fff;border:1px solid #D9D2C7;border-radius:50px;padding:.45rem 1rem;cursor:pointer}
+.opcions label:has(input:checked){border-color:var(--rust);background:#FFF4EC}
+.opcions input{accent-color:var(--rust)}
+.form .consent{display:flex;gap:.6rem;align-items:flex-start;font-family:'Inter',sans-serif;font-weight:400;font-size:.82rem;letter-spacing:0;text-transform:none;color:var(--sepia);line-height:1.5}
+.form .consent input{margin-top:.25rem;accent-color:var(--rust)}
+.form .mel{position:absolute;left:-9999px}
+.form button{justify-self:start;border:0;cursor:pointer;white-space:nowrap}
+.form button[disabled]{opacity:.6;cursor:wait}
+.form-estat{grid-column:1/-1;font-size:.9rem}
+.form-estat.error{color:var(--red)}
+.gracies{text-align:center;padding:1.5rem .5rem}
+.gracies strong{display:block;font-family:'Poppins',sans-serif;font-size:1.3rem;margin-bottom:.4rem}
+[hidden]{display:none!important}
+@media (max-width:600px){.form{grid-template-columns:1fr}.reserva{padding:1.4rem}}
 footer.peu{background:var(--ink);color:rgba(255,255,255,.65);padding:3rem 0;font-size:.9rem}
 footer.peu .container{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap}
 footer.peu a{color:var(--gold);text-decoration:none}
@@ -300,6 +356,94 @@ def molles(items):
                   for n, u in items)
     return f'<nav class="molles" aria-label="Ruta de navegació"><ol>{lis}</ol></nav>'
 
+def bloc_reserva(b, url):
+    """Formulari de reserva (abans de la data de sortida) i de compra (després).
+    S'envia a l'endpoint de 'formulari' de l'editorial (per defecte FormSubmit, que reenvia
+    cada sol·licitud per correu). El text canvia sol el dia de la sortida, al navegador."""
+    rv = b["reserva"]
+    data = str(b.get("data_publicacio") or "")
+    endpoint = ED.get("formulari") or f"https://formsubmit.co/{ED['email']}"
+    endpoint_ajax = endpoint.replace("formsubmit.co/", "formsubmit.co/ajax/", 1)
+    env = str(rv.get("enviament") or "")
+    zona = rv.get("enviament_zona") or ""
+    assumpte_env = e("Enviament: " + b["titol"])
+    nota_env = (", per a altres destinacions envieu-nos un "
+                f'<a href="mailto:{ED["email"]}?subject={assumpte_env}">correu</a>'
+                if rv.get("altres_destinacions_correu") else "")
+    preu = ""
+    if rv.get("preu"):
+        preu = (f'<p class="preu"><strong>{e(str(rv["preu"]))} €<small>PVP</small></strong>'
+                + (f'<span>Enviament a domicili: {e(env)} €{" (" + e(zona) + nota_env + ")" if zona else ""}</span>' if env else "")
+                + "</p>")
+    recollida = rv.get("recollida") or f"Recollida en mà ({ED['adreca']['localitat']})"
+    fins = rv.get("recollida_fins") or ""
+    etiqueta_env = "Enviament a domicili" + (f" (+{e(env)} €" + (f", {e(zona)})" if zona else ")") if env else "")
+    titol = b["titol"]
+    return f"""<section class="reserva" id="reserva" data-sortida="{e(data)}" aria-labelledby="reserva-titol">
+            <span class="label">Exemplars en paper</span>
+            <h2 id="reserva-titol"><span data-abans>Reserva el teu exemplar</span><span data-despres hidden>Demana el teu exemplar</span></h2>
+            {f'<p class="data-sortida"><span data-abans>A la venda el {e(data_cat(data))}</span><span data-despres hidden>Ja a la venda</span></p>' if data else ''}
+            {preu}
+            <p class="nota"><span data-abans>Omple el formulari i et reservarem un exemplar: el rebràs a partir del dia de la sortida.</span><span data-despres hidden>Omple el formulari i te'l farem arribar.</span> No has de pagar res ara: et respondrem per correu per confirmar-ho i explicar-te com fer el pagament.</p>
+            <form class="form" action="{e(endpoint)}" method="POST" data-ajax="{e(endpoint_ajax)}" novalidate>
+              <input type="hidden" name="_subject" value="{e('Nova sol·licitud: ' + titol)}" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_next" value="{url}?gracies=1#reserva" />
+              <input type="hidden" name="Llibre" value="{e(titol)}" />
+              <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <fieldset class="ple">
+                <legend>Què vols fer?</legend>
+                <div class="opcions">
+                  <label data-abans><input type="radio" name="Tipus" value="Reserva" checked /> Reservar-lo</label>
+                  <label><input type="radio" name="Tipus" value="Compra" /> Comprar-lo</label>
+                </div>
+              </fieldset>
+              <div><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
+              <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
+              <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
+              <div><label for="f-num">Exemplars *</label><input id="f-num" type="number" name="Exemplars" min="1" max="50" value="1" required /></div>
+              <fieldset class="ple">
+                <legend>Com el vols rebre? *</legend>
+                <div class="opcions">
+                  <label{f' data-recollida-fins="{e(fins)}"' if fins else ''}><input type="radio" name="Entrega" value="{e(recollida)}" checked /> {e(recollida)}</label>
+                  <label><input type="radio" name="Entrega" value="Enviament a domicili" /> {etiqueta_env}</label>
+                </div>
+              </fieldset>
+              <div class="ple" data-adreca hidden><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població"></textarea></div>
+              <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si en vols més d'un… explica'ns el que vulguis."></textarea></div>
+              <label class="consent ple"><input type="checkbox" name="Consentiment" value="Sí" required /> <span>Accepto que l'editorial Portantveus faci servir aquestes dades només per gestionar aquesta sol·licitud i posar-se en contacte amb mi. No les cedirem a ningú. Pots demanar que les esborrem escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</span></label>
+              <button class="btn" type="submit"><span data-abans>Envia la reserva</span><span data-despres hidden>Envia la comanda</span></button>
+              <p class="form-estat" role="status" aria-live="polite"></p>
+            </form>
+            <div class="gracies" hidden><strong>Gràcies! Hem rebut la teva sol·licitud.</strong><p>Aviat et respondrem a <span data-correu>el teu correu</span> per confirmar-la.</p></div>
+          </section>
+          <script>
+(function(){{
+  var s=document.getElementById("reserva");if(!s)return;
+  var f=s.querySelector("form"),estat=s.querySelector(".form-estat"),gr=s.querySelector(".gracies");
+  var d=s.dataset.sortida,avui=new Date(),ja=d&&avui>=new Date(d+"T00:00:00");
+  if(ja){{s.querySelectorAll("[data-abans]").forEach(function(x){{x.hidden=true}});s.querySelectorAll("[data-despres]").forEach(function(x){{x.hidden=false}});f.querySelector('input[value="Compra"]').checked=true;}}
+  var rec=s.querySelector("[data-recollida-fins]");
+  if(rec){{var lim=new Date(rec.dataset.recollidaFins+"T23:59:59");if(avui>lim){{rec.hidden=true;f.querySelector('input[value="Enviament a domicili"]').checked=true;}}}}
+  var adreca=s.querySelector("[data-adreca]"),ta=adreca.querySelector("textarea");
+  if(f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0){{adreca.hidden=false;ta.required=true;}}
+  f.addEventListener("change",function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;}});
+  if(/[?&]gracies=1/.test(location.search)){{f.hidden=true;gr.hidden=false;}}
+  f.addEventListener("submit",function(ev){{
+    ev.preventDefault();
+    if(!f.checkValidity()){{f.reportValidity();return;}}
+    if(f._honey.value)return;
+    var btn=f.querySelector("button");btn.disabled=true;estat.className="form-estat";estat.textContent="Enviant…";
+    var dades={{}};new FormData(f).forEach(function(v,k){{dades[k]=v}});
+    fetch(f.dataset.ajax,{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify(dades)}})
+      .then(function(r){{return r.json().then(function(j){{if(!r.ok||j.success===false||j.success==="false")throw j;}})}})
+      .then(function(){{f.hidden=true;gr.querySelector("[data-correu]").textContent=dades.email;gr.hidden=false;}})
+      .catch(function(){{btn.disabled=false;estat.className="form-estat error";estat.innerHTML='No s\\'ha pogut enviar. Torna-ho a provar o escriu-nos a <a href="mailto:{ED['email']}">{ED['email']}</a>.';}});
+  }});
+}})();
+</script>"""
+
 def generar_llibre(b):
     url = f"{BASE}/llibres/{b['slug']}/"
     au = AUTORS[b["autor"]]
@@ -319,15 +463,18 @@ def generar_llibre(b):
     dades += [("Idioma", "Català"), ("Text" if il else "Autoria", nom_autor(au))]
     if il: dades.append(("Il·lustracions", nom_autor(il)))
     dades.append(("Editorial", "Portantveus"))
-    if properament: dades.append(("Estat", "Properament"))
+    rv = b.get("reserva") or {}
+    if properament: dades.append(("Estat", "Reserva oberta" if rv.get("actiu") else "Properament"))
     if b.get("format"): dades.append(("Format", e(b["format"])))
     if b.get("pagines"): dades.append(("Pàgines", str(b["pagines"])))
     mn, mx = b.get("edat_min"), b.get("edat_max")
     if mn and mx: dades.append(("Edat recomanada", f"De {mn} a {mx} anys"))
     elif mn: dades.append(("Edat recomanada", f"A partir de {mn} anys"))
-    if b.get("data_publicacio"): dades.append(("Publicació", e(str(b["data_publicacio"]))))
+    if b.get("data_publicacio"): dades.append(("A la venda" if properament else "Publicació", e(data_cat(b["data_publicacio"]))))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in dades)
-    if b.get("on_comprar"):
+    if rv.get("actiu"):
+        comprar = bloc_reserva(b, url)
+    elif b.get("on_comprar"):
         botons = "".join(f'<li><a class="btn" href="{e(x["url"])}" rel="noopener">{e(x["nom"])}</a></li>' for x in b["on_comprar"])
         comprar = f'<div class="comprar"><strong>On el pots trobar:</strong><ul>{botons}</ul></div>'
     elif properament or not b.get("isbn"):
@@ -417,6 +564,25 @@ def generar_autor(a):
     escriure(out, pagina(titol, desc, url, f"{BASE}/og-image.png", "Portantveus — Editorial en català", cos, schemas, "profile"))
     return url
 
+def sincronitzar_sinopsis(src):
+    """Posa a cada targeta del catàleg de la portada la sinopsi de llibres.json
+    (els <p class="sinopsis-text"> de l'<article> que enllaça a llibres/<slug>/)."""
+    for b in D["llibres"]:
+        m = re.search(r'href="llibres/' + re.escape(b["slug"]) + r'/', src)
+        if not m:
+            continue
+        ini = src.rfind("<article", 0, m.start()); fi = src.find("</article>", m.start())
+        art = src[ini:fi]
+        ps = list(re.finditer(r'[ \t]*<p class="sinopsis-text">.*?</p>\n?', art, re.S))
+        if not ps:
+            continue
+        sagnat = re.match(r"[ \t]*", ps[0].group(0)).group(0)
+        nous = "".join(f'{sagnat}<p class="sinopsis-text">{par.strip()}</p>\n'
+                       for par in b["sinopsi"].split("\n\n") if par.strip())
+        art = art[:ps[0].start()] + nous + art[ps[-1].end():]
+        src = src[:ini] + art + src[fi:]
+    return src
+
 def actualitzar_index():
     p = ARREL / "index.html"
     src = p.read_text(encoding="utf-8")
@@ -425,6 +591,7 @@ def actualitzar_index():
     nou, n = re.subn(r"<!-- GEN:jsonld.*?<!-- /GEN:jsonld -->", lambda m: bloc, src, flags=re.S)
     if n != 1:
         raise SystemExit("No s'han trobat els marcadors GEN:jsonld a index.html")
+    nou = sincronitzar_sinopsis(nou)
     escriure(p, nou)
     p404 = ARREL / "404.html"
     escriure(p404, p404.read_text(encoding="utf-8"))

@@ -1,5 +1,5 @@
 {
-  "_instruccions": "Font única de dades. Després d'editar, executa: python3 tools/generar.py. Els camps buits no es mostren ni s'afegeixen a l'schema. on_comprar: llista de {\"nom\":..., \"url\":...}. format: 'Tapa dura' | 'Tapa tova' | 'Rústica'... data_publicacio: AAAA-MM-DD o AAAA. seccio: clau d'una entrada de 'seccions' (el catàleg de la portada s'agrupa per seccions). il_lustrador, isbn i foto d'autor són opcionals. estat: 'publicat' (per defecte) o 'properament'. equip: true si l'autor forma part de l'equip editorial (surt a l'Organization i a la secció L'equip). pagina: false en un autor = no es genera la seva pàgina ni s'hi enllaça (el nom surt com a text). col_leccio: nom de la col·lecció/sèrie del llibre (es mostra a la fitxa i genera isPartOf BookSeries). La sinopsi admet paràgrafs separats per una línia en blanc (\\n\\n). foto_mida (autor): [amplada, alçada] de la foto si no és 600x800. foto_credit (autor): crèdit fotogràfic que es mostra sota la foto.",
+  "_instruccions": "Font única de dades. Després d'editar, executa: python3 tools/generar.py. Els camps buits no es mostren ni s'afegeixen a l'schema. on_comprar: llista de {\"nom\":..., \"url\":...}. format: 'Tapa dura' | 'Tapa tova' | 'Rústica'... data_publicacio: AAAA-MM-DD o AAAA. seccio: clau d'una entrada de 'seccions' (el catàleg de la portada s'agrupa per seccions). il_lustrador, isbn i foto d'autor són opcionals. estat: 'publicat' (per defecte) o 'properament'. equip: true si l'autor forma part de l'equip editorial (surt a l'Organization i a la secció L'equip). pagina: false en un autor = no es genera la seva pàgina ni s'hi enllaça (el nom surt com a text). col_leccio: nom de la col·lecció/sèrie del llibre (es mostra a la fitxa i genera isPartOf BookSeries). La sinopsi admet paràgrafs separats per una línia en blanc (\\n\\n). foto_mida (autor): [amplada, alçada] de la foto si no és 600x800. foto_credit (autor): crèdit fotogràfic que es mostra sota la foto. reserva (llibre): {\"actiu\": true, \"preu\": \"18\", \"recollida\": \"Torrelles de Foix\"} mostra el formulari de reserva/compra (#reserva); abans de data_publicacio diu 'Reserva', després 'Demana' (canvia sol al navegador). preu és opcional. formulari (editorial): URL on s'envien els formularis (per defecte https://formsubmit.co/<email>). reserva.enviament: cost d'enviament en € (enviament_zona: text de la zona). reserva.recollida: text de l'opció de recollida; recollida_fins: AAAA-MM-DD a partir del qual (l'endemà) l'opció s'amaga sola.",
   "editorial": {
     "nom": "Portantveus",
     "url": "https://portantveus.cat",
@@ -10,7 +10,8 @@
       "regio": "Barcelona",
       "pais": "ES"
     },
-    "xarxes": []
+    "xarxes": [],
+    "formulari": "https://formsubmit.co/hola@portantveus.cat"
   },
   "autors": [
     {
@@ -159,18 +160,27 @@
       "estat": "properament",
       "isbn": "",
       "foto": "sotalapluja",
-      "alt": "Il·lustració de «Sota la pluja, un mort i mig»: un personatge amb un gran abric que s'amaga la cara darrere d'un rètol en blanc i sosté un llapis gegant",
-      "sinopsi": "En Jaume Plagumà retorna als carrers de Barcelona, i ho fa amb la darrera història que va imaginar i escriure Teresa Juvé. El portantveus del rei més íntegre intenta ara resoldre un enigma present amb la Inquisició i les traïcions dins del mateix bàndol com a protagonistes, mentre fa emergir de les ombres un cas del passat molt i molt personal: el testament novel·lístic més íntim de l’autora es troba en una arquitectura literària de dos temps que s’entrecreuen, en què la ficció deixa pas a la memòria del nostre país... i a la de la mateixa Teresa Juvé.\n\n<em>Sota la pluja, un mort i mig</em> és la primera de les novel·les inèdites pòstumes que veurà la llum en un projecte que pretén redescobrir la figura literària de Teresa Juvé, amb la publicació de les històries de Jaume Plagumà que encara no han estat mai llegides.",
+      "alt": "Coberta de «Sota la pluja, un mort i mig», de Teresa Juvé Acero: una daga daurada clavada en un llibre vermell sobre fons negre",
+      "sinopsi": "En Jaume Plagumà retorna als carrers de Barcelona, i ho fa amb la darrera història que va imaginar i escriure Teresa Juvé. El portantveus reial més íntegre intenta ara resoldre un enigma del present, amb les traïcions dins del mateix bàndol i la Inquisició com a protagonistes, mentre fa emergir de les ombres un cas del passat molt i molt personal: el testament novel·lístic més íntim de l’autora es troba en una arquitectura literària de dos temps que s’entrecreuen, en què la ficció deixa pas a la memòria del nostre país... i a la de la mateixa Teresa Juvé.\n\n<em>Sota la pluja, un mort i mig</em> inaugura la publicació pòstuma de les novel·les inèdites de Teresa Juvé. Les històries mai llegides de Jaume Plagumà veuran la llum en un projecte que pretén redescobrir l’autora i mostrar el valor del seu univers literari.\n\n<strong>El testament literari de Teresa Juvé i l’esperat retorn d’en Jaume Plagumà.</strong>",
       "autor": "teresa-juve",
       "il_lustrador": "",
       "descripcio": "",
-      "data_publicacio": "",
+      "data_publicacio": "2027-01-13",
       "format": "",
       "pagines": null,
       "edat_min": null,
       "edat_max": null,
       "on_comprar": [],
-      "col_leccio": "Jaume Plagumà"
+      "col_leccio": "Jaume Plagumà",
+      "reserva": {
+        "actiu": true,
+        "preu": "18",
+        "enviament": "5",
+        "enviament_zona": "península Ibèrica",
+        "recollida": "Recollida en mà a l'acte de la Fundació Pallach (13 de gener, Teatre Municipal de Palafurgell)",
+        "recollida_fins": "2027-01-13",
+        "altres_destinacions_correu": true
+      }
     }
   ],
   "seccions": [
