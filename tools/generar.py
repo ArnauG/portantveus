@@ -130,10 +130,10 @@ def llibre_schema(b, complet=True):
                                else "https://schema.org/InStock"),
               "seller": {"@id": f"{BASE}/#organization"}}
         if b.get("data_publicacio"): of["availabilityStarts"] = str(b["data_publicacio"])
-        if rv.get("preu"): of.update(price=str(rv["preu"]), priceCurrency="EUR")
+        if rv.get("preu"): of.update(price=str(rv["preu"]).replace(",", "."), priceCurrency="EUR")
         if rv.get("enviament"):
             of["shippingDetails"] = {"@type": "OfferShippingDetails",
-                "shippingRate": {"@type": "MonetaryAmount", "value": str(rv["enviament"]), "currency": "EUR"},
+                "shippingRate": {"@type": "MonetaryAmount", "value": str(rv["enviament"]).replace(",", "."), "currency": "EUR"},
                 "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in ("ES", "PT")]}
         o["offers"] = of
     if b.get("on_comprar"):
@@ -169,6 +169,7 @@ nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between
 .container{max-width:1100px;margin:0 auto;padding:0 3rem}
 .label{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rust)}
 .molles{font-family:'Poppins',sans-serif;font-size:.75rem;color:var(--muted);padding:2rem 0 0}
+nav.molles{position:static;display:block;background:none;backdrop-filter:none;border:0;z-index:auto;padding:2rem 0 0}
 .molles ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem}
 .molles li+li::before{content:'›';margin-right:.4rem}
 .molles a{color:var(--muted);text-decoration:none}.molles a:hover{color:var(--rust)}
@@ -231,6 +232,36 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .gracies strong{display:block;font-family:'Poppins',sans-serif;font-size:1.3rem;margin-bottom:.4rem}
 [hidden]{display:none!important}
 @media (max-width:600px){.form{grid-template-columns:1fr}.reserva{padding:1.4rem}}
+.nav-cistella{position:relative;display:inline-flex;align-items:center}
+.nav-cistella svg{width:22px;height:22px;display:block}
+.nav-cistella [data-cistella-n]{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--rust);color:#fff;font-family:'Poppins',sans-serif;font-weight:700;font-size:.62rem;letter-spacing:0;line-height:18px;text-align:center}
+.afegir{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem;margin-top:.4rem}
+.afegir label{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.afegir input{width:5.5rem;font:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1px solid #D9D2C7;border-radius:10px;padding:.6rem .8rem}
+.afegir button{border:0;cursor:pointer}
+.afegit{margin-top:1rem;font-size:.95rem}
+.afegit strong{color:var(--rust)}
+.cistella{padding:2rem 0 5rem}
+.cistella h1{font-size:clamp(2rem,3.6vw,2.8rem);margin:.6rem 0 2rem}
+.cistella-graella{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:start}
+.linies{list-style:none;border-top:1px solid var(--border)}
+.linia{display:grid;grid-template-columns:96px 1fr auto;gap:1.1rem;align-items:center;padding:1.1rem 0;border-bottom:1px solid var(--border)}
+.linia img{width:96px;height:64px;object-fit:cover;border-radius:8px;display:block}
+.linia a.t{font-family:'Poppins',sans-serif;font-weight:600;color:var(--ink);text-decoration:none;line-height:1.3;display:block}
+.linia a.t:hover{color:var(--rust)}
+.linia .pu{font-size:.85rem;color:var(--sepia)}
+.quant{display:inline-flex;align-items:center;border:1px solid #D9D2C7;border-radius:50px;background:#fff;margin-top:.4rem}
+.quant button{border:0;background:none;width:2rem;height:2rem;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+.quant span{min-width:1.6rem;text-align:center;font-family:'Poppins',sans-serif;font-weight:600;font-size:.9rem}
+.linia .sub{font-family:'Poppins',sans-serif;font-weight:700;text-align:right}
+.linia .treu{display:block;margin-top:.3rem;border:0;background:none;color:var(--muted);font-size:.78rem;text-decoration:underline;cursor:pointer}
+.totals{margin-top:1.4rem;display:grid;grid-template-columns:1fr auto;gap:.4rem 1rem;font-size:.95rem}
+.totals .tot{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.3rem;padding-top:.5rem;border-top:1px solid var(--border)}
+.totals small{grid-column:1/-1;color:var(--sepia);font-size:.82rem}
+.buida{background:var(--offwhite);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center}
+.buida p{margin-bottom:1.2rem}
+@media (max-width:900px){.cistella-graella{grid-template-columns:1fr}}
+@media (max-width:480px){.linia{grid-template-columns:72px 1fr auto}.linia img{width:72px;height:48px}}
 footer.peu{background:var(--ink);color:rgba(255,255,255,.65);padding:3rem 0;font-size:.9rem}
 footer.peu .container{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap}
 footer.peu a{color:var(--gold);text-decoration:none}
@@ -286,10 +317,17 @@ def escriure(path, doc):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(versionar(doc, path), encoding="utf-8")
 
-def pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type="website"):
-    return relatiu(_pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type))
+def pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type="website", prefix="../../", robots="index, follow"):
+    return relatiu(_pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type, robots), prefix)
 
-def _pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type="website"):
+ICONA_CISTELLA = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                  '<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>')
+
+def enllac_cistella(href):
+    return (f'<li><a href="{href}" class="nav-cistella" aria-label="Cistella de la compra">{ICONA_CISTELLA}'
+            '<span data-cistella-n hidden>0</span></a></li>')
+
+def _pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type="website", robots="index, follow"):
     sch = "\n  ".join(jsonld(s) for s in schemas)
     return f"""<!DOCTYPE html>
 <html lang="ca">
@@ -298,7 +336,7 @@ def _pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type=
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{e(titol)}</title>
   <meta name="description" content="{e(descripcio)}" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="{robots}" />
   <meta name="theme-color" content="#E15A1D" />
   <link rel="canonical" href="{canonical}" />
   <meta property="og:type" content="{og_type}" />
@@ -330,6 +368,7 @@ def _pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type=
       <li><a href="/#projectes">Publicacions</a></li>
       <li><a href="/#equip">L'equip</a></li>
       <li><a href="/#contacte">Contacte</a></li>
+      {enllac_cistella("/cistella/")}
     </ul>
   </nav>
   <main>
@@ -341,6 +380,7 @@ def _pagina(titol, descripcio, canonical, og_img, og_alt, cos, schemas, og_type=
       <small>{datetime.date.today().year} Editorial Portantveus · Editorial independent en llengua catalana</small>
     </div>
   </footer>
+  <script src="/cistella.js" defer></script>
   {SCRIPT_LOCAL}
 </body>
 </html>
@@ -371,15 +411,50 @@ def bloc_reserva(b, url):
                 f'<a href="mailto:{ED["email"]}?subject={assumpte_env}">correu</a>'
                 if rv.get("altres_destinacions_correu") else "")
     preu = ""
-    if rv.get("preu"):
-        preu = (f'<p class="preu"><strong>{e(str(rv["preu"]))} €<small>PVP</small></strong>'
+    if rv.get("preu") or env:
+        preu = ('<p class="preu">'
+                + (f'<strong>{e(str(rv["preu"]))} €<small>PVP</small></strong>' if rv.get("preu") else "")
                 + (f'<span>Enviament a domicili: {e(env)} €{" (" + e(zona) + nota_env + ")" if zona else ""}</span>' if env else "")
                 + "</p>")
+    a_la_venda = not (data or b.get("estat") == "properament")
+    # recollida: false = només enviament a domicili (sense opció de recollida en mà)
+    amb_recollida = rv.get("recollida") is not False
     recollida = rv.get("recollida") or f"Recollida en mà ({ED['adreca']['localitat']})"
     fins = rv.get("recollida_fins") or ""
     etiqueta_env = "Enviament a domicili" + (f" (+{e(env)} €" + (f", {e(zona)})" if zona else ")") if env else "")
     titol = b["titol"]
-    return f"""<section class="reserva" id="reserva" data-sortida="{e(data)}" aria-labelledby="reserva-titol">
+    if a_la_venda:
+        tipus = '<input type="hidden" name="Tipus" value="Compra" />'
+    else:
+        tipus = """<fieldset class="ple">
+                <legend>Què vols fer?</legend>
+                <div class="opcions">
+                  <label data-abans><input type="radio" name="Tipus" value="Reserva" checked /> Reservar-lo</label>
+                  <label><input type="radio" name="Tipus" value="Compra" /> Comprar-lo</label>
+                </div>
+              </fieldset>"""
+    if amb_recollida:
+        entrega = f"""<fieldset class="ple">
+                <legend>Com el vols rebre? *</legend>
+                <div class="opcions">
+                  <label{f' data-recollida-fins="{e(fins)}"' if fins else ''}><input type="radio" name="Entrega" value="{e(recollida)}" checked /> {e(recollida)}</label>
+                  <label><input type="radio" name="Entrega" value="Enviament a domicili" /> {etiqueta_env}</label>
+                </div>
+              </fieldset>
+              <div class="ple" data-adreca hidden><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població"></textarea></div>"""
+    else:
+        entrega = """<input type="hidden" name="Entrega" value="Enviament a domicili" />
+              <div class="ple"><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població" required></textarea></div>"""
+    bloc = _bloc_reserva_html(**locals())
+    if a_la_venda:  # ja a la venda: només el text de compra, sense dependre del JavaScript
+        cos, sep, js = bloc.partition("<script>")
+        cos = re.sub(r"<span data-abans>.*?</span>", "", cos, flags=re.S).replace("<span data-despres hidden>", "<span>")
+        bloc = cos + sep + js
+    return bloc
+
+def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, preu, recollida, fins,
+                       etiqueta_env, titol, tipus, entrega, a_la_venda, **_):
+    return f"""<section class="reserva" id="reserva" data-sortida="{e(data)}"{' data-a-la-venda' if a_la_venda else ''} aria-labelledby="reserva-titol">
             <span class="label">Exemplars en paper</span>
             <h2 id="reserva-titol"><span data-abans>Reserva el teu exemplar</span><span data-despres hidden>Demana el teu exemplar</span></h2>
             {f'<p class="data-sortida"><span data-abans>A la venda el {e(data_cat(data))}</span><span data-despres hidden>Ja a la venda</span></p>' if data else ''}
@@ -392,25 +467,12 @@ def bloc_reserva(b, url):
               <input type="hidden" name="_next" value="{url}?gracies=1#reserva" />
               <input type="hidden" name="Llibre" value="{e(titol)}" />
               <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
-              <fieldset class="ple">
-                <legend>Què vols fer?</legend>
-                <div class="opcions">
-                  <label data-abans><input type="radio" name="Tipus" value="Reserva" checked /> Reservar-lo</label>
-                  <label><input type="radio" name="Tipus" value="Compra" /> Comprar-lo</label>
-                </div>
-              </fieldset>
+              {tipus}
               <div><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
               <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
               <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
               <div><label for="f-num">Exemplars *</label><input id="f-num" type="number" name="Exemplars" min="1" max="50" value="1" required /></div>
-              <fieldset class="ple">
-                <legend>Com el vols rebre? *</legend>
-                <div class="opcions">
-                  <label{f' data-recollida-fins="{e(fins)}"' if fins else ''}><input type="radio" name="Entrega" value="{e(recollida)}" checked /> {e(recollida)}</label>
-                  <label><input type="radio" name="Entrega" value="Enviament a domicili" /> {etiqueta_env}</label>
-                </div>
-              </fieldset>
-              <div class="ple" data-adreca hidden><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població"></textarea></div>
+              {entrega}
               <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si en vols més d'un… explica'ns el que vulguis."></textarea></div>
               <label class="consent ple"><input type="checkbox" name="Consentiment" value="Sí" required /> <span>Accepto que l'editorial Portantveus faci servir aquestes dades només per gestionar aquesta sol·licitud i posar-se en contacte amb mi. No les cedirem a ningú. Pots demanar que les esborrem escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</span></label>
               <button class="btn" type="submit"><span data-abans>Envia la reserva</span><span data-despres hidden>Envia la comanda</span></button>
@@ -422,13 +484,14 @@ def bloc_reserva(b, url):
 (function(){{
   var s=document.getElementById("reserva");if(!s)return;
   var f=s.querySelector("form"),estat=s.querySelector(".form-estat"),gr=s.querySelector(".gracies");
-  var d=s.dataset.sortida,avui=new Date(),ja=d&&avui>=new Date(d+"T00:00:00");
-  if(ja){{s.querySelectorAll("[data-abans]").forEach(function(x){{x.hidden=true}});s.querySelectorAll("[data-despres]").forEach(function(x){{x.hidden=false}});f.querySelector('input[value="Compra"]').checked=true;}}
+  var d=s.dataset.sortida,avui=new Date(),ja=s.hasAttribute("data-a-la-venda")||(d&&avui>=new Date(d+"T00:00:00"));
+  if(ja){{s.querySelectorAll("[data-abans]").forEach(function(x){{x.hidden=true}});s.querySelectorAll("[data-despres]").forEach(function(x){{x.hidden=false}});var c=f.querySelector('input[value="Compra"]');if(c)c.checked=true;}}
   var rec=s.querySelector("[data-recollida-fins]");
   if(rec){{var lim=new Date(rec.dataset.recollidaFins+"T23:59:59");if(avui>lim){{rec.hidden=true;f.querySelector('input[value="Enviament a domicili"]').checked=true;}}}}
-  var adreca=s.querySelector("[data-adreca]"),ta=adreca.querySelector("textarea");
-  if(f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0){{adreca.hidden=false;ta.required=true;}}
-  f.addEventListener("change",function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;}});
+  var adreca=s.querySelector("[data-adreca]");
+  if(adreca){{var ta=adreca.querySelector("textarea");
+  var actualitza=function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;}};
+  actualitza();f.addEventListener("change",actualitza);}}
   if(/[?&]gracies=1/.test(location.search)){{f.hidden=true;gr.hidden=false;}}
   f.addEventListener("submit",function(ev){{
     ev.preventDefault();
@@ -443,6 +506,31 @@ def bloc_reserva(b, url):
   }});
 }})();
 </script>"""
+
+def bloc_compra(b):
+    """Llibres ja a la venda: botó «Afegeix a la cistella» (la comanda es fa a /cistella/)."""
+    rv = b["reserva"]
+    env = str(rv.get("enviament") or "")
+    zona = rv.get("enviament_zona") or ""
+    nota_env = (", per a altres destinacions escriu-nos a "
+                f'<a href="mailto:{ED["email"]}?subject={e("Enviament: " + b["titol"])}">{ED["email"]}</a>'
+                if rv.get("altres_destinacions_correu") else "")
+    return f"""<section class="reserva" id="reserva" aria-labelledby="reserva-titol">
+            <span class="label">Exemplars en paper</span>
+            <h2 id="reserva-titol">Demana el teu exemplar</h2>
+            <p class="preu"><strong>{e(str(rv["preu"]))} €<small>PVP</small></strong>{f'<span>Enviament a domicili: {e(env)} € per comanda{" (" + e(zona) + nota_env + ")" if zona else ""}</span>' if env else ""}</p>
+            <p class="nota">Afegeix-lo a la cistella i, si vols, hi pots posar altres llibres de Portantveus. Quan acabis, omple les dades d'enviament: no has de pagar res ara, et respondrem per correu per confirmar la comanda i explicar-te com fer el pagament.</p>
+            <form class="afegir" data-afegir="{e(b['slug'])}">
+              <div><label for="f-q">Exemplars</label><input id="f-q" type="number" name="q" min="1" max="50" value="1" /></div>
+              <button class="btn" type="submit">Afegeix a la cistella</button>
+            </form>
+            <p class="afegit" data-afegit hidden role="status"><strong data-n>Afegit</strong> a la cistella. <a href="/cistella/">Veure la cistella i fer la comanda →</a></p>
+            <noscript><p class="nota">Per fer la comanda cal JavaScript. També ens pots escriure a <a href="mailto:{ED['email']}?subject={e('Comanda: ' + b['titol'])}">{ED['email']}</a>.</p></noscript>
+          </section>"""
+
+def a_la_venda_amb_cistella(b):
+    rv = b.get("reserva") or {}
+    return bool(rv.get("actiu") and rv.get("preu") and not b.get("data_publicacio") and b.get("estat") != "properament")
 
 def generar_llibre(b):
     url = f"{BASE}/llibres/{b['slug']}/"
@@ -472,7 +560,9 @@ def generar_llibre(b):
     elif mn: dades.append(("Edat recomanada", f"A partir de {mn} anys"))
     if b.get("data_publicacio"): dades.append(("A la venda" if properament else "Publicació", e(data_cat(b["data_publicacio"]))))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in dades)
-    if rv.get("actiu"):
+    if a_la_venda_amb_cistella(b):
+        comprar = bloc_compra(b)
+    elif rv.get("actiu"):
         comprar = bloc_reserva(b, url)
     elif b.get("on_comprar"):
         botons = "".join(f'<li><a class="btn" href="{e(x["url"])}" rel="noopener">{e(x["nom"])}</a></li>' for x in b["on_comprar"])
@@ -564,6 +654,93 @@ def generar_autor(a):
     escriure(out, pagina(titol, desc, url, f"{BASE}/og-image.png", "Portantveus — Editorial en català", cos, schemas, "profile"))
     return url
 
+def generar_cistella():
+    llibres = {b["slug"]: {"t": b["titol"], "p": float(str(b["reserva"]["preu"]).replace(",", ".")),
+                           "f": b["foto"], "e": float(str(b["reserva"].get("enviament") or 0).replace(",", "."))}
+               for b in D["llibres"] if a_la_venda_amb_cistella(b)}
+    endpoint = ED.get("formulari") or f"https://formsubmit.co/{ED['email']}"
+    endpoint_ajax = endpoint.replace("formsubmit.co/", "formsubmit.co/ajax/", 1)
+    zona = next((b["reserva"].get("enviament_zona") for b in D["llibres"] if a_la_venda_amb_cistella(b)), "") or ""
+    cos = f"""    <div class="container cistella">
+      {molles([("Inici", "/"), ("Cistella", None)])}
+      <span class="label">Comanda</span>
+      <h1>La teva cistella</h1>
+      <div class="buida" data-buida hidden><p>La cistella és buida.</p><a class="btn" href="/#projectes">Veure el catàleg</a></div>
+      <div class="cistella-graella" data-plena hidden>
+        <div>
+          <ul class="linies" data-linies></ul>
+          <div class="totals">
+            <span>Llibres</span><span data-subtotal></span>
+            <span>Enviament a domicili{" (" + e(zona) + ")" if zona else ""}</span><span data-enviament></span>
+            <span class="tot">Total</span><span class="tot" data-total></span>
+            <small>Per a enviaments fora de la {e(zona) if zona else "zona habitual"}, escriu-nos a <a href="mailto:{ED['email']}">{ED['email']}</a>.</small>
+          </div>
+        </div>
+        <section class="reserva" aria-labelledby="dades-titol" style="margin-top:0">
+          <span class="label">Dades d'enviament</span>
+          <h2 id="dades-titol">Finalitza la comanda</h2>
+          <p class="nota">No has de pagar res ara: et respondrem per correu per confirmar la comanda i explicar-te com fer el pagament.</p>
+          <form class="form" action="{e(endpoint)}" method="POST" data-ajax="{e(endpoint_ajax)}" novalidate>
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="ple"><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
+            <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
+            <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
+            <div class="ple"><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població" required></textarea></div>
+            <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si vols una dedicatòria… explica'ns el que vulguis."></textarea></div>
+            <label class="consent ple"><input type="checkbox" name="Consentiment" value="Sí" required /> <span>Accepto que l'editorial Portantveus faci servir aquestes dades només per gestionar aquesta comanda i posar-se en contacte amb mi. No les cedirem a ningú. Pots demanar que les esborrem escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</span></label>
+            <button class="btn" type="submit">Envia la comanda</button>
+            <p class="form-estat" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+      <div class="gracies buida" data-gracies hidden><strong>Gràcies! Hem rebut la teva comanda.</strong><p>Aviat et respondrem a <span data-correu>el teu correu</span> per confirmar-la i explicar-te com fer el pagament.</p><a class="btn" href="/">Tornar a l'inici</a></div>
+      <noscript><p class="nota">La cistella necessita JavaScript. Pots fer la comanda escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</p></noscript>
+    </div>
+    <script>
+document.addEventListener("DOMContentLoaded",function(){{
+  var L={json.dumps(llibres, ensure_ascii=False)};
+  var eur=function(n){{return n.toFixed(2).replace(".",",").replace(",00","")+" €"}};
+  var $=function(s){{return document.querySelector(s)}};
+  var f=$("form.form"),estat=$(".form-estat");
+  function linies(){{return Cistella.llegir().filter(function(x){{return L[x.s]}})}}
+  function calcula(){{var c=linies(),sub=0,env=0;c.forEach(function(x){{sub+=L[x.s].p*x.q;env=Math.max(env,L[x.s].e)}});return {{c:c,sub:sub,env:env,tot:sub+env}}}}
+  function pinta(){{
+    if(!$("[data-gracies]").hidden)return;
+    var r=calcula();$("[data-buida]").hidden=!!r.c.length;$("[data-plena]").hidden=!r.c.length;
+    $("[data-linies]").innerHTML=r.c.map(function(x){{var l=L[x.s];return '<li class="linia" data-s="'+x.s+'"><a href="../llibres/'+x.s+'/"><img src="../img/llibre-'+l.f+'-800.webp" alt="" width="96" height="64" /></a><div><a class="t" href="../llibres/'+x.s+'/">'+l.t.replace(/</g,"&lt;")+'</a><span class="pu">'+eur(l.p)+' / exemplar</span><br><span class="quant"><button type="button" data-d="-1" aria-label="Un exemplar menys">−</button><span>'+x.q+'</span><button type="button" data-d="1" aria-label="Un exemplar més">+</button></span></div><div class="sub">'+eur(l.p*x.q)+'<button type="button" class="treu">Treu</button></div></li>'}}).join("");
+    $("[data-subtotal]").textContent=eur(r.sub);$("[data-enviament]").textContent=eur(r.env);$("[data-total]").textContent=eur(r.tot);
+  }}
+  $("[data-linies]").addEventListener("click",function(ev){{
+    var li=ev.target.closest(".linia");if(!li)return;var c=Cistella.llegir(),x=c.filter(function(i){{return i.s===li.dataset.s}})[0];if(!x)return;
+    if(ev.target.classList.contains("treu"))x.q=0;else if(ev.target.dataset.d)x.q=Math.min(50,x.q+parseInt(ev.target.dataset.d,10));else return;
+    Cistella.desar(c);
+  }});
+  document.addEventListener("cistella",pinta);window.addEventListener("storage",pinta);pinta();
+  f.addEventListener("submit",function(ev){{
+    ev.preventDefault();
+    if(!f.checkValidity()){{f.reportValidity();return;}}
+    if(f._honey.value)return;
+    var r=calcula();if(!r.c.length)return;
+    var btn=f.querySelector("button[type=submit]");btn.disabled=true;estat.className="form-estat";estat.textContent="Enviant…";
+    var dades={{}};new FormData(f).forEach(function(v,k){{dades[k]=v}});
+    var n=r.c.reduce(function(s,x){{return s+x.q}},0);
+    dades._subject="Nova comanda: "+n+(n===1?" llibre":" llibres")+" ("+eur(r.tot)+")";
+    dades.Comanda=r.c.map(function(x){{return x.q+" × "+L[x.s].t+" ("+eur(L[x.s].p)+") = "+eur(L[x.s].p*x.q)}}).join(" | ");
+    dades.Llibres=eur(r.sub);dades.Enviament=eur(r.env);dades.Total=eur(r.tot);
+    fetch(f.dataset.ajax,{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify(dades)}})
+      .then(function(x){{return x.json().then(function(j){{if(!x.ok||j.success===false||j.success==="false")throw j;}})}})
+      .then(function(){{Cistella.buidar();$("[data-plena]").hidden=true;$("[data-buida]").hidden=true;var g=$("[data-gracies]");g.querySelector("[data-correu]").textContent=dades.email;g.hidden=false;window.scrollTo(0,0);}})
+      .catch(function(){{btn.disabled=false;estat.className="form-estat error";estat.innerHTML='No s\\'ha pogut enviar. Torna-ho a provar o escriu-nos a <a href="mailto:{ED['email']}">{ED['email']}</a>.';}});
+  }});
+}});
+</script>"""
+    url = f"{BASE}/cistella/"
+    escriure(ARREL / "cistella" / "index.html",
+             pagina("Cistella | Portantveus", "La teva cistella de llibres de l'editorial Portantveus.", url,
+                    f"{BASE}/og-image.png", "Portantveus — Editorial en català", cos, [], prefix="../", robots="noindex, follow"))
+
 def sincronitzar_sinopsis(src):
     """Posa a cada targeta del catàleg de la portada la sinopsi de llibres.json
     (els <p class="sinopsis-text"> de l'<article> que enllaça a llibres/<slug>/)."""
@@ -592,6 +769,15 @@ def actualitzar_index():
     if n != 1:
         raise SystemExit("No s'han trobat els marcadors GEN:jsonld a index.html")
     nou = sincronitzar_sinopsis(nou)
+    if "nav-cistella" not in nou:
+        nou = nou.replace('<li><a href="#contacte">Contacte</a></li>\n    </ul>',
+                          '<li><a href="#contacte">Contacte</a></li>\n      ' + enllac_cistella("cistella/") + '\n    </ul>', 1)
+        nou = nou.replace("</style>", """    .nav-cistella { position: relative; display: inline-flex; align-items: center; }
+    .nav-cistella svg { width: 22px; height: 22px; display: block; }
+    .nav-cistella [data-cistella-n] { position: absolute; top: -8px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--rust); color: #fff; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: .62rem; letter-spacing: 0; line-height: 18px; text-align: center; }
+    [data-cistella-n][hidden] { display: none; }
+  </style>""", 1)
+        nou = nou.replace("</body>", '  <script src="cistella.js" defer></script>\n</body>', 1)
     escriure(p, nou)
     p404 = ARREL / "404.html"
     escriure(p404, p404.read_text(encoding="utf-8"))
@@ -606,6 +792,7 @@ def sitemap(urls):
 if __name__ == "__main__":
     urls = {"llibres": [generar_llibre(b) for b in D["llibres"]],
             "autors": [generar_autor(a) for a in D["autors"] if te_pagina(a)]}
+    generar_cistella()
     actualitzar_index()
     sitemap(urls)
     print(f"Generades {len(urls['llibres'])} pàgines de llibre, {len(urls['autors'])} d'autor, sitemap i JSON-LD d'index.html")

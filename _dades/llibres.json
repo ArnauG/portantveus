@@ -1,5 +1,5 @@
 {
-  "_instruccions": "Font única de dades. Després d'editar, executa: python3 tools/generar.py. Els camps buits no es mostren ni s'afegeixen a l'schema. on_comprar: llista de {\"nom\":..., \"url\":...}. format: 'Tapa dura' | 'Tapa tova' | 'Rústica'... data_publicacio: AAAA-MM-DD o AAAA. seccio: clau d'una entrada de 'seccions' (el catàleg de la portada s'agrupa per seccions). il_lustrador, isbn i foto d'autor són opcionals. estat: 'publicat' (per defecte) o 'properament'. equip: true si l'autor forma part de l'equip editorial (surt a l'Organization i a la secció L'equip). pagina: false en un autor = no es genera la seva pàgina ni s'hi enllaça (el nom surt com a text). col_leccio: nom de la col·lecció/sèrie del llibre (es mostra a la fitxa i genera isPartOf BookSeries). La sinopsi admet paràgrafs separats per una línia en blanc (\\n\\n). foto_mida (autor): [amplada, alçada] de la foto si no és 600x800. foto_credit (autor): crèdit fotogràfic que es mostra sota la foto. reserva (llibre): {\"actiu\": true, \"preu\": \"18\", \"recollida\": \"Torrelles de Foix\"} mostra el formulari de reserva/compra (#reserva); abans de data_publicacio diu 'Reserva', després 'Demana' (canvia sol al navegador). preu és opcional. formulari (editorial): URL on s'envien els formularis (per defecte https://formsubmit.co/<email>). reserva.enviament: cost d'enviament en € (enviament_zona: text de la zona). reserva.recollida: text de l'opció de recollida; recollida_fins: AAAA-MM-DD a partir del qual (l'endemà) l'opció s'amaga sola.",
+  "_instruccions": "Font única de dades. Després d'editar, executa: python3 tools/generar.py. Els camps buits no es mostren ni s'afegeixen a l'schema. on_comprar: llista de {\"nom\":..., \"url\":...}. format: 'Tapa dura' | 'Tapa tova' | 'Rústica'... data_publicacio: AAAA-MM-DD o AAAA. seccio: clau d'una entrada de 'seccions' (el catàleg de la portada s'agrupa per seccions). il_lustrador, isbn i foto d'autor són opcionals. estat: 'publicat' (per defecte) o 'properament'. equip: true si l'autor forma part de l'equip editorial (surt a l'Organization i a la secció L'equip). pagina: false en un autor = no es genera la seva pàgina ni s'hi enllaça (el nom surt com a text). col_leccio: nom de la col·lecció/sèrie del llibre (es mostra a la fitxa i genera isPartOf BookSeries). La sinopsi admet paràgrafs separats per una línia en blanc (\\n\\n). foto_mida (autor): [amplada, alçada] de la foto si no és 600x800. foto_credit (autor): crèdit fotogràfic que es mostra sota la foto. reserva (llibre): {\"actiu\": true, \"preu\": \"18\", \"recollida\": \"Torrelles de Foix\"} mostra el formulari de reserva/compra (#reserva); abans de data_publicacio diu 'Reserva', després 'Demana' (canvia sol al navegador). preu és opcional. formulari (editorial): URL on s'envien els formularis (per defecte https://formsubmit.co/<email>). reserva.enviament: cost d'enviament en € (enviament_zona: text de la zona). reserva.recollida: text de l'opció de recollida; recollida_fins: AAAA-MM-DD a partir del qual (l'endemà) l'opció s'amaga sola. reserva.recollida: false = sense opció de recollida en mà (només enviament). Els llibres ja publicats (sense data_publicacio ni estat properament) mostren només el formulari de compra, sense 'Què vols fer?'.",
   "editorial": {
     "nom": "Portantveus",
     "url": "https://portantveus.cat",
@@ -74,7 +74,15 @@
       "edat_min": null,
       "edat_max": null,
       "on_comprar": [],
-      "seccio": "infants-i-joves"
+      "seccio": "infants-i-joves",
+      "reserva": {
+        "actiu": true,
+        "preu": "12,50",
+        "enviament": "5,95",
+        "enviament_zona": "península Ibèrica",
+        "recollida": false,
+        "altres_destinacions_correu": true
+      }
     },
     {
       "slug": "onada-de-contes",
@@ -93,7 +101,15 @@
       "edat_min": null,
       "edat_max": null,
       "on_comprar": [],
-      "seccio": "infants-i-joves"
+      "seccio": "infants-i-joves",
+      "reserva": {
+        "actiu": true,
+        "preu": "11",
+        "enviament": "5,95",
+        "enviament_zona": "península Ibèrica",
+        "recollida": false,
+        "altres_destinacions_correu": true
+      }
     },
     {
       "slug": "el-ratoli-oli",
@@ -112,7 +128,15 @@
       "edat_min": null,
       "edat_max": null,
       "on_comprar": [],
-      "seccio": "infants-i-joves"
+      "seccio": "infants-i-joves",
+      "reserva": {
+        "actiu": true,
+        "preu": "9,99",
+        "enviament": "5,95",
+        "enviament_zona": "península Ibèrica",
+        "recollida": false,
+        "altres_destinacions_correu": true
+      }
     },
     {
       "slug": "el-xup-xup-de-laris",
@@ -131,7 +155,15 @@
       "edat_min": null,
       "edat_max": null,
       "on_comprar": [],
-      "seccio": "infants-i-joves"
+      "seccio": "infants-i-joves",
+      "reserva": {
+        "actiu": true,
+        "preu": "12",
+        "enviament": "5,95",
+        "enviament_zona": "península Ibèrica",
+        "recollida": false,
+        "altres_destinacions_correu": true
+      }
     },
     {
       "slug": "pi-pa-pipa",
@@ -150,7 +182,15 @@
       "edat_min": null,
       "edat_max": null,
       "on_comprar": [],
-      "seccio": "infants-i-joves"
+      "seccio": "infants-i-joves",
+      "reserva": {
+        "actiu": true,
+        "preu": "15,95",
+        "enviament": "5,95",
+        "enviament_zona": "península Ibèrica",
+        "recollida": false,
+        "altres_destinacions_correu": true
+      }
     },
     {
       "slug": "sota-la-pluja-un-mort-i-mig",
@@ -175,7 +215,7 @@
       "reserva": {
         "actiu": true,
         "preu": "18",
-        "enviament": "5",
+        "enviament": "5,95",
         "enviament_zona": "península Ibèrica",
         "recollida": "Recollida en mà a l'acte de la Fundació Pallach (13 de gener, Teatre Municipal de Palafurgell)",
         "recollida_fins": "2027-01-13",
