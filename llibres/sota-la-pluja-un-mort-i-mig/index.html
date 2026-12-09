@@ -13,15 +13,15 @@
   <meta property="og:title" content="Sota la pluja, un mort i mig | Portantveus" />
   <meta property="og:description" content="Sota la pluja, un mort i mig, de Teresa Juvé Acero. En Jaume Plagumà retorna als carrers de Barcelona, i ho fa amb la darrera història que va imaginar i…" />
   <meta property="og:url" content="https://portantveus.cat/llibres/sota-la-pluja-un-mort-i-mig/" />
-  <meta property="og:image" content="https://portantveus.cat/img/og-sotalapluja.jpg?v=23024dfe0b" />
+  <meta property="og:image" content="https://portantveus.cat/img/og-sotalapluja.jpg?v=853934014e" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Coberta de «Sota la pluja, un mort i mig», de Teresa Juvé Acero: una daga daurada clavada en un llibre vermell sobre fons negre" />
+  <meta property="og:image:alt" content="Llibre «Sota la pluja, un mort i mig», de Teresa Juvé, en tapa dura: coberta negra amb una daga daurada clavada en un llibre vermell i ornaments daurats" />
   <meta property="og:locale" content="ca_ES" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Sota la pluja, un mort i mig | Portantveus" />
   <meta name="twitter:description" content="Sota la pluja, un mort i mig, de Teresa Juvé Acero. En Jaume Plagumà retorna als carrers de Barcelona, i ho fa amb la darrera història que va imaginar i…" />
-  <meta name="twitter:image" content="https://portantveus.cat/img/og-sotalapluja.jpg?v=23024dfe0b" />
+  <meta name="twitter:image" content="https://portantveus.cat/img/og-sotalapluja.jpg?v=853934014e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400&display=swap" rel="stylesheet" />
@@ -190,6 +190,7 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .form button{justify-self:start;border:0;cursor:pointer;white-space:nowrap}
 .form button[disabled]{opacity:.6;cursor:wait}
 .form-estat{grid-column:1/-1;font-size:.9rem}
+.form .ajuda{display:block;font-size:.78rem;line-height:1.4;color:var(--sepia);margin-top:.35rem}
 .form-estat.error{color:var(--red)}
 .gracies{text-align:center;padding:1.5rem .5rem}
 .gracies strong{display:block;font-family:'Poppins',sans-serif;font-size:1.3rem;margin-bottom:.4rem}
@@ -251,7 +252,7 @@ footer.peu small{font-family:'Poppins',sans-serif;font-size:.65rem;letter-spacin
       <nav class="molles" aria-label="Ruta de navegació"><ol><li><a href="../../">Inici</a></li><li><a href="../../#projectes">Catàleg</a></li><li><a href="../../#novella">Novel·la</a></li><li aria-current="page">Sota la pluja, un mort i mig</li></ol></nav>
       <article class="fitxa">
         <div class="fitxa-img paper">
-          <img src="../../img/llibre-sotalapluja-1400.webp?v=abcce8c215" srcset="../../img/llibre-sotalapluja-800.webp?v=d5564e0fa8 800w, ../../img/llibre-sotalapluja-1400.webp?v=abcce8c215 1400w" sizes="(max-width: 900px) 100vw, 560px" alt="Coberta de «Sota la pluja, un mort i mig», de Teresa Juvé Acero: una daga daurada clavada en un llibre vermell sobre fons negre" width="1400" height="934" fetchpriority="high" />
+          <img src="../../img/llibre-sotalapluja-1400.webp?v=8fc198d07d" srcset="../../img/llibre-sotalapluja-800.webp?v=2ea2bef9c1 800w, ../../img/llibre-sotalapluja-1400.webp?v=8fc198d07d 1400w" sizes="(max-width: 900px) 100vw, 560px" alt="Llibre «Sota la pluja, un mort i mig», de Teresa Juvé, en tapa dura: coberta negra amb una daga daurada clavada en un llibre vermell i ornaments daurats" width="1400" height="934" fetchpriority="high" />
         </div>
         <div>
           <span class="label">Novel·la detectivesca</span>
@@ -283,7 +284,7 @@ footer.peu small{font-family:'Poppins',sans-serif;font-size:.65rem;letter-spacin
               </fieldset>
               <div><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
               <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-              <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
+              <div><label for="f-tel">Telèfon<span data-tel-oblig hidden> *</span></label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda" data-tel-ajuda hidden>El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
               <div><label for="f-num">Exemplars *</label><input id="f-num" type="number" name="Exemplars" min="1" max="50" value="1" required /></div>
               <fieldset class="ple">
                 <legend>Com el vols rebre? *</legend>
@@ -310,7 +311,8 @@ footer.peu small{font-family:'Poppins',sans-serif;font-size:.65rem;letter-spacin
   if(rec){var lim=new Date(rec.dataset.recollidaFins+"T23:59:59");if(avui>lim){rec.hidden=true;f.querySelector('input[value="Enviament a domicili"]').checked=true;}}
   var adreca=s.querySelector("[data-adreca]");
   if(adreca){var ta=adreca.querySelector("textarea");
-  var actualitza=function(){var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;};
+  var tel=f.querySelector("#f-tel"),telO=s.querySelector("[data-tel-oblig]"),telA=s.querySelector("[data-tel-ajuda]");
+  var actualitza=function(){var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;tel.required=env;telO.hidden=!env;telA.hidden=!env;};
   actualitza();f.addEventListener("change",actualitza);}
   if(/[?&]gracies=1/.test(location.search)){f.hidden=true;gr.hidden=false;}
   f.addEventListener("submit",function(ev){

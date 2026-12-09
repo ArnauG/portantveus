@@ -101,6 +101,7 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .form button{justify-self:start;border:0;cursor:pointer;white-space:nowrap}
 .form button[disabled]{opacity:.6;cursor:wait}
 .form-estat{grid-column:1/-1;font-size:.9rem}
+.form .ajuda{display:block;font-size:.78rem;line-height:1.4;color:var(--sepia);margin-top:.35rem}
 .form-estat.error{color:var(--red)}
 .gracies{text-align:center;padding:1.5rem .5rem}
 .gracies strong{display:block;font-family:'Poppins',sans-serif;font-size:1.3rem;margin-bottom:.4rem}
@@ -183,7 +184,7 @@ footer.peu small{font-family:'Poppins',sans-serif;font-size:.65rem;letter-spacin
             <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <div class="ple"><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
             <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-            <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
+            <div><label for="f-tel">Telèfon *</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" required aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda">El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
             <div class="ple"><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població" required></textarea></div>
             <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si vols una dedicatòria… explica'ns el que vulguis."></textarea></div>
             <label class="consent ple"><input type="checkbox" name="Consentiment" value="Sí" required /> <span>Accepto que l'editorial Portantveus faci servir aquestes dades només per gestionar aquesta comanda i posar-se en contacte amb mi. No les cedirem a ningú. Pots demanar que les esborrem escrivint a <a href="mailto:hola@portantveus.cat">hola@portantveus.cat</a>.</span></label>

@@ -227,6 +227,7 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .form button{justify-self:start;border:0;cursor:pointer;white-space:nowrap}
 .form button[disabled]{opacity:.6;cursor:wait}
 .form-estat{grid-column:1/-1;font-size:.9rem}
+.form .ajuda{display:block;font-size:.78rem;line-height:1.4;color:var(--sepia);margin-top:.35rem}
 .form-estat.error{color:var(--red)}
 .gracies{text-align:center;padding:1.5rem .5rem}
 .gracies strong{display:block;font-family:'Poppins',sans-serif;font-size:1.3rem;margin-bottom:.4rem}
@@ -453,7 +454,7 @@ def bloc_reserva(b, url):
     return bloc
 
 def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, preu, recollida, fins,
-                       etiqueta_env, titol, tipus, entrega, a_la_venda, **_):
+                       etiqueta_env, titol, tipus, entrega, a_la_venda, amb_recollida, **_):
     return f"""<section class="reserva" id="reserva" data-sortida="{e(data)}"{' data-a-la-venda' if a_la_venda else ''} aria-labelledby="reserva-titol">
             <span class="label">Exemplars en paper</span>
             <h2 id="reserva-titol"><span data-abans>Reserva el teu exemplar</span><span data-despres hidden>Demana el teu exemplar</span></h2>
@@ -470,7 +471,7 @@ def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, pre
               {tipus}
               <div><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
               <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-              <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
+              <div><label for="f-tel">Telèfon<span data-tel-oblig{'' if not amb_recollida else ' hidden'}> *</span></label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel"{'' if amb_recollida else ' required'} aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda" data-tel-ajuda{' hidden' if amb_recollida else ''}>El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
               <div><label for="f-num">Exemplars *</label><input id="f-num" type="number" name="Exemplars" min="1" max="50" value="1" required /></div>
               {entrega}
               <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si en vols més d'un… explica'ns el que vulguis."></textarea></div>
@@ -490,7 +491,8 @@ def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, pre
   if(rec){{var lim=new Date(rec.dataset.recollidaFins+"T23:59:59");if(avui>lim){{rec.hidden=true;f.querySelector('input[value="Enviament a domicili"]').checked=true;}}}}
   var adreca=s.querySelector("[data-adreca]");
   if(adreca){{var ta=adreca.querySelector("textarea");
-  var actualitza=function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;}};
+  var tel=f.querySelector("#f-tel"),telO=s.querySelector("[data-tel-oblig]"),telA=s.querySelector("[data-tel-ajuda]");
+  var actualitza=function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;tel.required=env;telO.hidden=!env;telA.hidden=!env;}};
   actualitza();f.addEventListener("change",actualitza);}}
   if(/[?&]gracies=1/.test(location.search)){{f.hidden=true;gr.hidden=false;}}
   f.addEventListener("submit",function(ev){{
@@ -686,7 +688,7 @@ def generar_cistella():
             <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <div class="ple"><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
             <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-            <div><label for="f-tel">Telèfon</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" /></div>
+            <div><label for="f-tel">Telèfon *</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" required aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda">El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
             <div class="ple"><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població" required></textarea></div>
             <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si vols una dedicatòria… explica'ns el que vulguis."></textarea></div>
             <label class="consent ple"><input type="checkbox" name="Consentiment" value="Sí" required /> <span>Accepto que l'editorial Portantveus faci servir aquestes dades només per gestionar aquesta comanda i posar-se en contacte amb mi. No les cedirem a ningú. Pots demanar que les esborrem escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</span></label>
