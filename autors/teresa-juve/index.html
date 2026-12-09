@@ -183,6 +183,24 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .totals small{grid-column:1/-1;color:var(--sepia);font-size:.82rem}
 .buida{background:var(--offwhite);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center}
 .buida p{margin-bottom:1.2rem}
+.buida p:last-child{margin-bottom:0}
+.mes-llibres{margin-top:4.5rem;padding-top:3rem;border-top:1px solid var(--border)}
+.mes-llibres h2{font-size:1.6rem;margin:.4rem 0 1.8rem}
+.cat-graella{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.6rem}
+.cat-llibre{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.cat-llibre:hover{box-shadow:0 14px 40px rgba(61,61,61,.1)}
+.cat-llibre.dins{border-color:var(--orange)}
+.cat-llibre img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.cat-cos{display:flex;flex-direction:column;flex:1;padding:1rem 1.1rem 1.2rem}
+.cat-cos small{font-family:'Poppins',sans-serif;font-weight:600;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rust);margin-bottom:.3rem}
+.cat-cos a.t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.95rem;line-height:1.3;color:var(--ink);text-decoration:none}
+.cat-cos a.t:hover{color:var(--rust)}
+.cat-preu{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.05rem;margin:.5rem 0 1rem}
+.cat-preu em{font-style:normal;font-weight:500;font-size:.8rem;color:var(--sepia)}
+.cat-cos .btn{margin-top:auto;align-self:flex-start;font-size:.66rem;padding:.65rem 1.1rem}
+.btn-linia{background:#fff;color:var(--rust);border:1.5px solid var(--rust);cursor:pointer;transition:background .2s,color .2s}
+.btn-linia:hover{background:var(--rust);color:#fff}
+.cat-estat{font-size:.82rem;color:var(--rust);margin-top:.6rem}
 @media (max-width:900px){.cistella-graella{grid-template-columns:1fr}}
 @media (max-width:480px){.linia{grid-template-columns:72px 1fr auto}.linia img{width:72px;height:48px}}
 footer.peu{background:var(--ink);color:rgba(255,255,255,.65);padding:3rem 0;font-size:.9rem}

@@ -127,6 +127,7 @@ def llibre_schema(b, complet=True):
     if rv.get("actiu") and not b.get("on_comprar"):
         of = {"@type": "Offer", "url": f"{url}#reserva",
               "availability": ("https://schema.org/PreOrder" if b.get("estat") == "properament"
+                               else "https://schema.org/BackOrder" if b.get("sense_estoc")
                                else "https://schema.org/InStock"),
               "seller": {"@id": f"{BASE}/#organization"}}
         if b.get("data_publicacio"): of["availabilityStarts"] = str(b["data_publicacio"])
@@ -261,6 +262,24 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .totals small{grid-column:1/-1;color:var(--sepia);font-size:.82rem}
 .buida{background:var(--offwhite);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center}
 .buida p{margin-bottom:1.2rem}
+.buida p:last-child{margin-bottom:0}
+.mes-llibres{margin-top:4.5rem;padding-top:3rem;border-top:1px solid var(--border)}
+.mes-llibres h2{font-size:1.6rem;margin:.4rem 0 1.8rem}
+.cat-graella{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.6rem}
+.cat-llibre{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.cat-llibre:hover{box-shadow:0 14px 40px rgba(61,61,61,.1)}
+.cat-llibre.dins{border-color:var(--orange)}
+.cat-llibre img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.cat-cos{display:flex;flex-direction:column;flex:1;padding:1rem 1.1rem 1.2rem}
+.cat-cos small{font-family:'Poppins',sans-serif;font-weight:600;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rust);margin-bottom:.3rem}
+.cat-cos a.t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.95rem;line-height:1.3;color:var(--ink);text-decoration:none}
+.cat-cos a.t:hover{color:var(--rust)}
+.cat-preu{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.05rem;margin:.5rem 0 1rem}
+.cat-preu em{font-style:normal;font-weight:500;font-size:.8rem;color:var(--sepia)}
+.cat-cos .btn{margin-top:auto;align-self:flex-start;font-size:.66rem;padding:.65rem 1.1rem}
+.btn-linia{background:#fff;color:var(--rust);border:1.5px solid var(--rust);cursor:pointer;transition:background .2s,color .2s}
+.btn-linia:hover{background:var(--rust);color:#fff}
+.cat-estat{font-size:.82rem;color:var(--rust);margin-top:.6rem}
 @media (max-width:900px){.cistella-graella{grid-template-columns:1fr}}
 @media (max-width:480px){.linia{grid-template-columns:72px 1fr auto}.linia img{width:72px;height:48px}}
 footer.peu{background:var(--ink);color:rgba(255,255,255,.65);padding:3rem 0;font-size:.9rem}
@@ -417,7 +436,8 @@ def bloc_reserva(b, url):
                 + (f'<strong>{e(str(rv["preu"]))} €<small>PVP</small></strong>' if rv.get("preu") else "")
                 + (f'<span>Enviament a domicili: {e(env)} €{" (" + e(zona) + nota_env + ")" if zona else ""}</span>' if env else "")
                 + "</p>")
-    a_la_venda = not (data or b.get("estat") == "properament")
+    sense_estoc = bool(b.get("sense_estoc"))
+    a_la_venda = not (data or b.get("estat") == "properament" or sense_estoc)
     # recollida: false = només enviament a domicili (sense opció de recollida en mà)
     amb_recollida = rv.get("recollida") is not False
     recollida = rv.get("recollida") or f"Recollida en mà ({ED['adreca']['localitat']})"
@@ -426,6 +446,8 @@ def bloc_reserva(b, url):
     titol = b["titol"]
     if a_la_venda:
         tipus = '<input type="hidden" name="Tipus" value="Compra" />'
+    elif sense_estoc:
+        tipus = '<input type="hidden" name="Tipus" value="Reserva (sense estoc)" />'
     else:
         tipus = """<fieldset class="ple">
                 <legend>Què vols fer?</legend>
@@ -454,15 +476,15 @@ def bloc_reserva(b, url):
     return bloc
 
 def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, preu, recollida, fins,
-                       etiqueta_env, titol, tipus, entrega, a_la_venda, amb_recollida, **_):
+                       etiqueta_env, titol, tipus, entrega, a_la_venda, amb_recollida, sense_estoc=False, **_):
     return f"""<section class="reserva" id="reserva" data-sortida="{e(data)}"{' data-a-la-venda' if a_la_venda else ''} aria-labelledby="reserva-titol">
             <span class="label">Exemplars en paper</span>
             <h2 id="reserva-titol"><span data-abans>Reserva el teu exemplar</span><span data-despres hidden>Demana el teu exemplar</span></h2>
-            {f'<p class="data-sortida"><span data-abans>A la venda el {e(data_cat(data))}</span><span data-despres hidden>Ja a la venda</span></p>' if data else ''}
+            {f'<p class="data-sortida"><span data-abans>A la venda el {e(data_cat(data))}</span><span data-despres hidden>Ja a la venda</span></p>' if data else '<p class="data-sortida">Ara mateix sense estoc</p>' if sense_estoc else ''}
             {preu}
-            <p class="nota"><span data-abans>Omple el formulari i et reservarem un exemplar: el rebràs a partir del dia de la sortida.</span><span data-despres hidden>Omple el formulari i te'l farem arribar.</span> No has de pagar res ara: et respondrem per correu per confirmar-ho i explicar-te com fer el pagament.</p>
+            <p class="nota"><span data-abans>{"Reserva'l i t'avisem quan estigui disponible." if sense_estoc else "Omple el formulari i et reservarem un exemplar: el rebràs a partir del dia de la sortida."}</span><span data-despres hidden>Omple el formulari i te'l farem arribar.</span> No has de pagar res ara: et respondrem per correu per confirmar-ho i explicar-te com fer el pagament.</p>
             <form class="form" action="{e(endpoint)}" method="POST" data-ajax="{e(endpoint_ajax)}" novalidate>
-              <input type="hidden" name="_subject" value="{e('Nova sol·licitud: ' + titol)}" />
+              <input type="hidden" name="_subject" value="{e(('Nova reserva (sense estoc): ' if sense_estoc else 'Nova sol·licitud: ') + titol)}" />
               <input type="hidden" name="_template" value="table" />
               <input type="hidden" name="_captcha" value="false" />
               <input type="hidden" name="_next" value="{url}?gracies=1#reserva" />
@@ -532,7 +554,8 @@ def bloc_compra(b):
 
 def a_la_venda_amb_cistella(b):
     rv = b.get("reserva") or {}
-    return bool(rv.get("actiu") and rv.get("preu") and not b.get("data_publicacio") and b.get("estat") != "properament")
+    return bool(rv.get("actiu") and rv.get("preu") and not b.get("data_publicacio") and b.get("estat") != "properament"
+                and not b.get("sense_estoc"))
 
 def generar_llibre(b):
     url = f"{BASE}/llibres/{b['slug']}/"
@@ -555,6 +578,7 @@ def generar_llibre(b):
     dades.append(("Editorial", "Portantveus"))
     rv = b.get("reserva") or {}
     if properament: dades.append(("Estat", "Reserva oberta" if rv.get("actiu") else "Properament"))
+    elif b.get("sense_estoc"): dades.append(("Estat", "Sense estoc · reserva oberta" if rv.get("actiu") else "Sense estoc"))
     if b.get("format"): dades.append(("Format", e(b["format"])))
     if b.get("pagines"): dades.append(("Pàgines", str(b["pagines"])))
     mn, mx = b.get("edat_min"), b.get("edat_max")
@@ -656,6 +680,30 @@ def generar_autor(a):
     escriure(out, pagina(titol, desc, url, f"{BASE}/og-image.png", "Portantveus — Editorial en català", cos, schemas, "profile"))
     return url
 
+def targeta_cistella(b):
+    """Targeta d'un llibre del catàleg a la pàgina de la cistella: si es pot comprar, botó per afegir-lo;
+    si encara no ha sortit, enllaç a la reserva de la seva fitxa."""
+    rv = b.get("reserva") or {}
+    preu = str(rv.get("preu") or "").strip()
+    preu_txt = preu + " €" if preu else ""
+    if a_la_venda_amb_cistella(b):
+        accio = (f'<button type="button" class="btn btn-linia" data-afegeix="{b["slug"]}">Afegeix a la cistella</button>'
+                 '<span class="cat-estat" data-a-cistella hidden>✓ <span>1 exemplar</span> a la cistella</span>')
+    elif rv.get("actiu"):
+        accio = f'<a class="btn btn-linia" href="/llibres/{b["slug"]}/#reserva">Reserva\'l</a>'
+    else:
+        accio = f'<a class="btn btn-linia" href="/llibres/{b["slug"]}/">Més informació</a>'
+    extra = ""
+    if b.get("data_publicacio") and not a_la_venda_amb_cistella(b):
+        extra = f' <em>· surt el {e(data_cat(b["data_publicacio"]))}</em>'
+    elif b.get("sense_estoc"):
+        extra = ' <em>· sense estoc</em>'
+    preu_html = f'<span class="cat-preu">{e(preu_txt)}{extra}</span>' if preu_txt else ""
+    return (f'<li class="cat-llibre" data-s="{b["slug"]}">'
+            f'<a href="/llibres/{b["slug"]}/" tabindex="-1" aria-hidden="true"><img src="/img/llibre-{b["foto"]}-800.webp" alt="" width="800" height="533" loading="lazy" /></a>'
+            f'<div class="cat-cos"><small>{e(b["genere"])}</small><a class="t" href="/llibres/{b["slug"]}/">{e(b["titol"])}</a>'
+            f'{preu_html}{accio}</div></li>')
+
 def generar_cistella():
     llibres = {b["slug"]: {"t": b["titol"], "p": float(str(b["reserva"]["preu"]).replace(",", ".")),
                            "f": b["foto"], "e": float(str(b["reserva"].get("enviament") or 0).replace(",", "."))}
@@ -663,11 +711,12 @@ def generar_cistella():
     endpoint = ED.get("formulari") or f"https://formsubmit.co/{ED['email']}"
     endpoint_ajax = endpoint.replace("formsubmit.co/", "formsubmit.co/ajax/", 1)
     zona = next((b["reserva"].get("enviament_zona") for b in D["llibres"] if a_la_venda_amb_cistella(b)), "") or ""
+    cataleg = "".join(targeta_cistella(b) for b in D["llibres"])
     cos = f"""    <div class="container cistella">
       {molles([("Inici", "/"), ("Cistella", None)])}
       <span class="label">Comanda</span>
       <h1>La teva cistella</h1>
-      <div class="buida" data-buida hidden><p>La cistella és buida.</p><a class="btn" href="/#projectes">Veure el catàleg</a></div>
+      <div class="buida" data-buida hidden><p>La cistella és buida. Tria els llibres que vulguis aquí sota i afegeix-los directament.</p></div>
       <div class="cistella-graella" data-plena hidden>
         <div>
           <ul class="linies" data-linies></ul>
@@ -698,6 +747,11 @@ def generar_cistella():
         </section>
       </div>
       <div class="gracies buida" data-gracies hidden><strong>Gràcies! Hem rebut la teva comanda.</strong><p>Aviat et respondrem a <span data-correu>el teu correu</span> per confirmar-la i explicar-te com fer el pagament.</p><a class="btn" href="/">Tornar a l'inici</a></div>
+      <section class="mes-llibres" data-cataleg aria-labelledby="cat-titol">
+        <span class="label">Catàleg de Portantveus</span>
+        <h2 id="cat-titol" data-cat-titol>Vols afegir-hi algun altre llibre?</h2>
+        <ul class="cat-graella">{cataleg}</ul>
+      </section>
       <noscript><p class="nota">La cistella necessita JavaScript. Pots fer la comanda escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</p></noscript>
     </div>
     <script>
@@ -712,6 +766,9 @@ document.addEventListener("DOMContentLoaded",function(){{
     if(!$("[data-gracies]").hidden)return;
     var r=calcula();$("[data-buida]").hidden=!!r.c.length;$("[data-plena]").hidden=!r.c.length;
     $("[data-linies]").innerHTML=r.c.map(function(x){{var l=L[x.s];return '<li class="linia" data-s="'+x.s+'"><a href="../llibres/'+x.s+'/"><img src="../img/llibre-'+l.f+'-800.webp" alt="" width="96" height="64" /></a><div><a class="t" href="../llibres/'+x.s+'/">'+l.t.replace(/</g,"&lt;")+'</a><span class="pu">'+eur(l.p)+' / exemplar</span><br><span class="quant"><button type="button" data-d="-1" aria-label="Un exemplar menys">−</button><span>'+x.q+'</span><button type="button" data-d="1" aria-label="Un exemplar més">+</button></span></div><div class="sub">'+eur(l.p*x.q)+'<button type="button" class="treu">Treu</button></div></li>'}}).join("");
+    var q={{}};r.c.forEach(function(x){{q[x.s]=x.q}});
+    document.querySelectorAll(".cat-llibre[data-s]").forEach(function(li){{var n=q[li.dataset.s]||0,st=li.querySelector("[data-a-cistella]"),b=li.querySelector("[data-afegeix]");if(!st||!b)return;li.classList.toggle("dins",!!n);st.hidden=!n;st.querySelector("span").textContent=n===1?"1 exemplar":n+" exemplars";b.textContent=n?"Afegeix-ne un altre":"Afegeix a la cistella"}});
+    $("[data-cat-titol]").textContent=r.c.length?"Vols afegir-hi algun altre llibre?":"Tria els teus llibres";
     $("[data-subtotal]").textContent=eur(r.sub);$("[data-enviament]").textContent=eur(r.env);$("[data-total]").textContent=eur(r.tot);
   }}
   $("[data-linies]").addEventListener("click",function(ev){{
@@ -719,6 +776,7 @@ document.addEventListener("DOMContentLoaded",function(){{
     if(ev.target.classList.contains("treu"))x.q=0;else if(ev.target.dataset.d)x.q=Math.min(50,x.q+parseInt(ev.target.dataset.d,10));else return;
     Cistella.desar(c);
   }});
+  $("[data-cataleg]").addEventListener("click",function(ev){{var b=ev.target.closest("[data-afegeix]");if(b)Cistella.afegir(b.dataset.afegeix,1)}});
   document.addEventListener("cistella",pinta);window.addEventListener("storage",pinta);pinta();
   f.addEventListener("submit",function(ev){{
     ev.preventDefault();
@@ -733,7 +791,7 @@ document.addEventListener("DOMContentLoaded",function(){{
     dades.Llibres=eur(r.sub);dades.Enviament=eur(r.env);dades.Total=eur(r.tot);
     fetch(f.dataset.ajax,{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify(dades)}})
       .then(function(x){{return x.json().then(function(j){{if(!x.ok||j.success===false||j.success==="false")throw j;}})}})
-      .then(function(){{Cistella.buidar();$("[data-plena]").hidden=true;$("[data-buida]").hidden=true;var g=$("[data-gracies]");g.querySelector("[data-correu]").textContent=dades.email;g.hidden=false;window.scrollTo(0,0);}})
+      .then(function(){{Cistella.buidar();$("[data-plena]").hidden=true;$("[data-buida]").hidden=true;$("[data-cataleg]").hidden=true;var g=$("[data-gracies]");g.querySelector("[data-correu]").textContent=dades.email;g.hidden=false;window.scrollTo(0,0);}})
       .catch(function(){{btn.disabled=false;estat.className="form-estat error";estat.innerHTML='No s\\'ha pogut enviar. Torna-ho a provar o escriu-nos a <a href="mailto:{ED['email']}">{ED['email']}</a>.';}});
   }});
 }});
