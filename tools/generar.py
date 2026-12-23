@@ -14,6 +14,8 @@ import hashlib, html, json, re, datetime, pathlib
 ARREL = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads((ARREL / "_dades/llibres.json").read_text(encoding="utf-8"))
 ED = D["editorial"]
+for _b in D["llibres"]:  # video.actiu: false = vídeo amagat (es conserven les dades)
+    if not (_b.get("video") or {}).get("actiu", True): _b.pop("video")
 BASE = ED["url"].rstrip("/")
 AUTORS = {a["slug"]: a for a in D["autors"]}
 SECCIONS = {x["slug"]: x for x in D.get("seccions", [])}
