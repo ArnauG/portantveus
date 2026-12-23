@@ -202,6 +202,10 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .persona-foto{margin:0}
 .credit-foto{font-family:'Poppins',sans-serif;font-size:.68rem;letter-spacing:.06em;color:var(--muted);margin-top:.5rem}
 .fitxa-img.paper{background:#FAF9F7;border:1px solid var(--border)}
+.fitxa-esq{display:grid;gap:2.5rem}
+.fitxa-video{width:100%;max-width:340px;margin:0 auto}
+.fitxa-video video{display:block;width:100%;height:auto;border-radius:18px;background:var(--ink)}
+.fitxa-video figcaption{font-family:'Poppins',sans-serif;font-size:.75rem;color:var(--muted);text-align:center;margin-top:.7rem}
 .reserva{scroll-margin-top:90px;background:var(--offwhite);border:1px solid var(--border);border-radius:18px;padding:2rem;margin-top:2.5rem;position:relative;overflow:hidden}
 .reserva::before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--gold),var(--orange),var(--rust),var(--red))}
 .reserva h2{font-size:1.45rem;margin:.4rem 0 .5rem}
@@ -287,6 +291,7 @@ footer.peu .container{display:flex;justify-content:space-between;gap:2rem;flex-w
 footer.peu a{color:var(--gold);text-decoration:none}
 footer.peu small{font-family:'Poppins',sans-serif;font-size:.65rem;letter-spacing:.1em;color:rgba(255,255,255,.35)}
 @media (max-width:900px){.fitxa,.persona{grid-template-columns:1fr;gap:2rem}.persona img,.persona-inicials,.persona-foto{max-width:320px}}
+@media (max-width:900px){.amb-video{gap:0}.amb-video .fitxa-esq,.amb-video .fitxa-text{display:contents}.amb-video .fitxa-img{margin-bottom:2rem}.amb-video .fitxa-video{order:1;margin-top:1.5rem}.amb-video .sinopsi~*{order:2}}
 @media (max-width:600px){nav{padding:1rem 1.5rem}.nav-links{gap:1.1rem}.nav-links a{font-size:.62rem}.container{padding:0 1.25rem}}
 .nav-links a{white-space:nowrap}
 @media (max-width:480px){nav{padding:.8rem 1rem}.nav-links{gap:.9rem}.nav-links a{letter-spacing:.08em}.nav-links li:first-child{display:none}}
@@ -295,7 +300,7 @@ footer.peu small{font-family:'Poppins',sans-serif;font-size:.65rem;letter-spacin
 def relatiu(doc, prefix="../../"):
     """Converteix rutes absolutes del lloc (/img/..., /llibres/...) en relatives, perquè les
     pàgines funcionin també en previsualitzacions locals que no serveixen des de l'arrel."""
-    doc = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{prefix}', doc)
+    doc = re.sub(r'(href|src|poster)="/(?!/)', lambda m: f'{m.group(1)}="{prefix}', doc)
     doc = re.sub(r'(srcset="[^"]*)', lambda m: re.sub(r'(^srcset="|, )/(?!/)', lambda n: n.group(1) + prefix, m.group(1)), doc)
     return doc
 
@@ -303,7 +308,7 @@ def relatiu(doc, prefix="../../"):
 # Cada referència a una imatge/icona local rep "?v=<hash del contingut>". Si el fitxer
 # canvia, canvia l'URL i navegadors i Cloudflare el tornen a descarregar a l'instant;
 # si no canvia, l'URL és la mateixa i es pot fer servir la còpia en cache.
-EXT_VERSIONADES = ("webp", "png", "jpg", "jpeg", "gif", "svg", "ico", "css", "js")
+EXT_VERSIONADES = ("webp", "png", "jpg", "jpeg", "gif", "svg", "ico", "css", "js", "mp4")
 _RE_ACTIU = re.compile(
     r'(?P<url>(?:https://portantveus\.cat)?[^\s"\',?#]*\.(?:' + "|".join(EXT_VERSIONADES) + r'))(?:\?v=[0-9a-f]+)?(?=[\s,]|$)')
 _hashos = {}
@@ -329,7 +334,7 @@ def versionar(doc, fitxer_html):
     def atribut(m):
         valor = _RE_ACTIU.sub(lambda u: u.group("url") + (f"?v={h}" if (h := una(u.group("url"))) else ""), m.group(2))
         return f'{m.group(1)}="{valor}"'
-    return re.sub(r'\b(src|srcset|href|content)="([^"]*)"', atribut, doc)
+    return re.sub(r'\b(src|srcset|href|content|poster)="([^"]*)"', atribut, doc)
 
 SCRIPT_LOCAL = '<script>/* Previsualització local (file://): els enllaços a carpetes obren el seu index.html */if(location.protocol==="file:")document.querySelectorAll("a[href]").forEach(function(a){var h=a.getAttribute("href");if(!/^[a-z]+:|^\\/\\//i.test(h)){var m=h.match(/^([^#?]*)(.*)$/);if(m[1]===""&&h!=="")return;if(m[1]===""||m[1].slice(-1)==="/")a.setAttribute("href",(m[1]||"./")+"index.html"+m[2]);}});</script>'
 
@@ -557,6 +562,25 @@ def a_la_venda_amb_cistella(b):
     return bool(rv.get("actiu") and rv.get("preu") and not b.get("data_publicacio") and b.get("estat") != "properament"
                 and not b.get("sense_estoc"))
 
+def bloc_video(b):
+    v = b.get("video")
+    if not v: return ""
+    return f"""
+          <figure class="fitxa-video">
+            <video controls playsinline preload="none" poster="/img/{v['poster']}" width="{v['mida'][0]}" height="{v['mida'][1]}" aria-label="{e(v['titol'])}">
+              <source src="/img/{v['fitxer']}" type="video/mp4" />
+            </video>
+            <figcaption>{e(v['peu'])}</figcaption>
+          </figure>"""
+
+def video_schema(b, url):
+    v = b["video"]
+    return {"@context": "https://schema.org", "@type": "VideoObject", "@id": f"{url}#video",
+            "name": v["titol"], "description": v["descripcio"], "inLanguage": "ca",
+            "thumbnailUrl": f"{BASE}/img/{v['poster']}", "contentUrl": f"{BASE}/img/{v['fitxer']}",
+            "uploadDate": v["data"], "duration": f"PT{v['segons']}S",
+            "about": {"@id": f"{url}#llibre"}, "publisher": {"@id": f"{BASE}/#organization"}}
+
 def generar_llibre(b):
     url = f"{BASE}/llibres/{b['slug']}/"
     au = AUTORS[b["autor"]]
@@ -606,11 +630,11 @@ def generar_llibre(b):
     if b.get("col_leccio"): autoria += f' · Col·lecció {e(b["col_leccio"])}'
     cos = f"""    <div class="container">
       {molles([("Inici", "/"), ("Catàleg", "/#projectes")] + ([(sec["nom"], f"/#{sec['slug']}")] if sec else []) + [(b["titol"], None)])}
-      <article class="fitxa">
-        <div class="fitxa-img{' paper' if b.get('seccio') == 'novella' else ''}">
+      <article class="fitxa{' amb-video' if b.get('video') else ''}">
+        {'<div class="fitxa-esq">' if b.get('video') else ''}<div class="fitxa-img{' paper' if b.get('seccio') == 'novella' else ''}">
           <img src="/img/llibre-{b['foto']}-1400.webp" srcset="/img/llibre-{b['foto']}-800.webp 800w, /img/llibre-{b['foto']}-1400.webp 1400w" sizes="(max-width: 900px) 100vw, 560px" alt="{e(b['alt'])}" width="1400" height="934" fetchpriority="high" />
-        </div>
-        <div>
+        </div>{bloc_video(b) + "</div>" if b.get('video') else ''}
+        <div{' class="fitxa-text"' if b.get('video') else ''}>
           <span class="label">{e(b['genere'])}</span>
           <h1 class="titol">{e(b['titol'])}</h1>
           <p class="autoria">{autoria}</p>
@@ -630,6 +654,7 @@ def generar_llibre(b):
     </section>"""
     molla_sec = [(sec["nom"], f"{BASE}/#{sec['slug']}")] if sec else []
     schemas = [llibre_schema(b), breadcrumb([("Inici", f"{BASE}/"), ("Catàleg", f"{BASE}/#projectes")] + molla_sec + [(b["titol"], url)])]
+    if b.get("video"): schemas.append(video_schema(b, url))
     out = ARREL / "llibres" / b["slug"] / "index.html"
     escriure(out, pagina(titol, desc, url, f"{BASE}/img/og-{b['foto']}.jpg", b["alt"], cos, schemas, "book"))
     return url
