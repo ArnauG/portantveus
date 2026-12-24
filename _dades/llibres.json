@@ -158,12 +158,12 @@
       "on_comprar": [],
       "seccio": "infants-i-joves",
       "video": {
-        "actiu": false,
+        "actiu": true,
         "fitxer": "llibre-xupxup.mp4",
         "poster": "llibre-xupxup-video.jpg",
         "mida": [480, 848],
         "segons": 40,
-        "data": "2026-12-23T11:15:00+01:00",
+        "data": "2026-12-24T16:30:00+01:00",
         "titol": "El xup-xup de l'Aris: el llibre per dins",
         "descripcio": "Fullegem «El xup-xup de l'Aris. Com es cuina un germanet», d'Anna Godoy López amb il·lustracions d'Ivan Godoy López.",
         "peu": "Mira el llibre per dins"

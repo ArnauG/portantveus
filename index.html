@@ -544,6 +544,21 @@
       .nav-links li:first-child { display: none; }
     }
 
+    /* ── FELICITACIONS DE NADAL (temporal: per treure-les, esborra aquest bloc i la secció #nadal) ── */
+    #nadal { background: var(--offwhite); padding: calc(75px + 2.5rem) 0 3rem; }
+    #nadal + #inici { padding-top: 0; scroll-margin-top: 75px; }
+    .nadal-llista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; list-style: none; }
+    .nadal-llista img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 10px 30px rgba(61, 61, 61, 0.14); }
+    .nadal-llista a { display: block; border-radius: 18px; transition: transform 0.3s; }
+    .nadal-llista a:hover { transform: translateY(-4px); }
+    .nadal-llista a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    @media (max-width: 760px) {
+      #nadal { padding: calc(75px + 1.5rem) 0 1rem; }
+      #nadal .container { padding: 0; }
+      .nadal-llista { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1.5rem; padding: 0 1.5rem 2rem; }
+      .nadal-llista li { flex: 0 0 80%; scroll-snap-align: start; }
+    }
+
     /* ── HERO ── */
     #inici {
       min-height: 100vh;
@@ -1286,6 +1301,17 @@
     </ul>
   </nav>
 
+  <!-- FELICITACIONS DE NADAL (temporal) -->
+  <section id="nadal" aria-label="Felicitacions de Nadal">
+    <div class="container">
+      <ul class="nadal-llista">
+        <li><img src="img/nadal-arbre-800.webp?v=f9836d76ba" srcset="img/nadal-arbre-480.webp?v=9a71b1d22c 480w, img/nadal-arbre-800.webp?v=f9836d76ba 800w, img/nadal-arbre-1200.webp?v=2015bd9fb6 1200w" sizes="(max-width: 760px) 80vw, 350px" width="800" height="1000" alt="Bon Nadal. Que el 2027 ens porti moltes veus i moltes històries per compartir. Editorial Portantveus" fetchpriority="high" /></li>
+        <li><a href="llibres/sota-la-pluja-un-mort-i-mig/"><img src="img/nadal-sotalapluja-800.webp?v=55bf3412b3" srcset="img/nadal-sotalapluja-480.webp?v=8c96e5fa88 480w, img/nadal-sotalapluja-800.webp?v=55bf3412b3 800w, img/nadal-sotalapluja-1200.webp?v=d922ece9dc 1200w" sizes="(max-width: 760px) 80vw, 350px" width="800" height="1000" alt="Bon Nadal. Aquest Nadal, regala un nou misteri: «Sota la pluja, un mort i mig», de Teresa Juvé. Surt el 13 de gener. Reserva’l ara" /></a></li>
+        <li><a href="#projectes"><img src="img/nadal-anynou-800.webp?v=e1fcfb0ca2" srcset="img/nadal-anynou-480.webp?v=d0f12710c4 480w, img/nadal-anynou-800.webp?v=e1fcfb0ca2 800w, img/nadal-anynou-1200.webp?v=dbd2b59667 1200w" sizes="(max-width: 760px) 80vw, 350px" width="800" height="1000" alt="Bon Nadal i un any nou ple d’aventures. El 2027 té 365 pàgines en blanc. Omple-les d’històries. Descobreix el catàleg" /></a></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- HERO -->
   <section id="inici">
     <div class="hero-left">
@@ -1294,7 +1320,7 @@
         <span class="label">Editorial independent · Contes, àlbums il·lustrats, novel·les d'autors catalans</span>
       </div>
       <h1 class="hero-title">
-        <img src="img/logo-portantveus.webp?v=f0b8ae50b0" alt="Portantveus — Editorial independent en català" width="1040" height="257" fetchpriority="high" />
+        <img src="img/logo-portantveus.webp?v=f0b8ae50b0" alt="Portantveus — Editorial independent en català" width="1040" height="257" />
         <span class="visually-hidden">Portantveus, editorial independent de contes, àlbums il·lustrats, novel·les d'autors catalans</span>
       </h1>
       <p class="hero-subtitle">Portem les veus que mereixen ser escoltades, acompanyem paraules que ens apel·len i ens impacten. Un projecte editorial i un projecte cultural global d'autors catalans.</p>
