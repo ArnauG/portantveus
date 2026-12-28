@@ -646,7 +646,7 @@ def generar_llibre(b):
     cos = f"""    <div class="container">
       {molles([("Inici", "/"), ("Catàleg", "/#projectes")] + ([(sec["nom"], f"/#{sec['slug']}")] if sec else []) + [(b["titol"], None)])}
       <article class="fitxa{' amb-video' if b.get('video') else ''}">
-        {'<div class="fitxa-esq">' if b.get('video') else ''}<div class="fitxa-img{' paper' if b.get('seccio') == 'novella' else ''}">
+        {'<div class="fitxa-esq">' if b.get('video') else ''}<div class="fitxa-img{' paper' if b.get('foto_fons_clar', b.get('seccio') == 'novella') else ''}">
           <img src="/img/llibre-{b['foto']}-1400.webp" srcset="/img/llibre-{b['foto']}-800.webp 800w, /img/llibre-{b['foto']}-1400.webp 1400w" sizes="(max-width: 900px) 100vw, 560px" alt="{e(b['alt'])}" width="1400" height="934" fetchpriority="high" />
         </div>{bloc_video(b) + "</div>" if b.get('video') else ''}
         <div{' class="fitxa-text"' if b.get('video') else ''}>
