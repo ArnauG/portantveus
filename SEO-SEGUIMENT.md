@@ -21,7 +21,7 @@ Llegenda: ✅ fet · 🟡 parcial / falta una dada · ⬜ pendent · 👤 depèn
 - Noves URL: `/llibres/aran-i-les-paraules-magiques/`, `/llibres/onada-de-contes/`, `/llibres/el-ratoli-oli/`, `/llibres/el-xup-xup-de-laris/`, `/llibres/pi-pa-pipa/`.
 - Cada pàgina té: títol i descripció propis, canonical, OG/Twitter amb imatge pròpia 1200×630 (`img/og-*.jpg`), H1 amb el títol, sinopsi, fitxa tècnica, autoria enllaçada, bloc "On el pots trobar:", enllaços als altres llibres i molles de pa.
 - Schema: `Book` complet + `BreadcrumbList`.
-- Les targetes de la portada enllacen a cada fitxa (títol + "Fitxa del llibre i on trobar-lo →") i el peu de la portada llista tot el catàleg.
+- Les targetes de la portada enllacen a cada fitxa (títol + "Fitxa del llibre i on trobar-lo →"). (El llistat de llibres del peu de la portada es va treure el 2026-12-28.)
 - `sitemap.xml` ara té 8 URL (portada + 5 llibres + 2 autors).
 
 ### ✅ 1.2 Imatges pesades
@@ -142,7 +142,7 @@ Executa'l també sempre que canviïs una imatge o editis `index.html`: actualitz
 
 Això regenera les fitxes de llibre, les pàgines d'autor, el `sitemap.xml` i el JSON-LD de la portada (entre els marcadors `<!-- GEN:jsonld -->` d'`index.html`; no l'editeu a mà). Els camps buits no es mostren ni s'afegeixen a l'schema.
 
-**Afegir un llibre nou:** afegir l'entrada al JSON, posar les imatges a `img/` (`llibre-<clau>-800.webp`, `llibre-<clau>-1400.webp`, `og-<clau>.jpg` de 1200×630), executar el generador i afegir la targeta a `index.html` (secció `#projectes`) i al peu.
+**Afegir un llibre nou:** afegir l'entrada al JSON, posar les imatges a `img/` (`llibre-<clau>-800.webp`, `llibre-<clau>-1400.webp`, `og-<clau>.jpg` de 1200×630), executar el generador i afegir la targeta a `index.html` (secció `#projectes`).
 
 Exemple de camps opcionals:
 ```json
