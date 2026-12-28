@@ -86,16 +86,20 @@ def org_schema():
 def te_pagina(a):
     return a.get("pagina", True)
 
+def signatura(a):
+    """Nom amb què l'autor signa els llibres (nom_signatura); si no n'hi ha, el nom complet."""
+    return a.get("nom_signatura") or a["nom"]
+
 def persona_ref(slug):
     a = AUTORS[slug]
     if not te_pagina(a):
-        return {"@type": "Person", "name": a["nom"]}
+        return {"@type": "Person", "name": signatura(a)}
     return {"@type": "Person", "@id": f"{BASE}/autors/{slug}/#persona",
-            "name": a["nom"], "url": f"{BASE}/autors/{slug}/"}
+            "name": signatura(a), "url": f"{BASE}/autors/{slug}/"}
 
 def nom_autor(a):
     """Nom de l'autor enllaçat a la seva pàgina, o com a text si no en té."""
-    return f'<a href="/autors/{a["slug"]}/">{e(a["nom"])}</a>' if te_pagina(a) else e(a["nom"])
+    return f'<a href="/autors/{a["slug"]}/">{e(signatura(a))}</a>' if te_pagina(a) else e(signatura(a))
 
 def paragrafs(txt):
     return "".join(f"<p>{par.strip()}</p>" for par in txt.split("\n\n") if par.strip())
@@ -219,6 +223,7 @@ dl.dades dt{font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;le
 .reserva .nota{font-size:.88rem;color:var(--sepia);margin-bottom:1.4rem}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.1rem}
 .form .ple{grid-column:1/-1}
+.form .adreca{display:contents}
 .form label,.form legend{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
 .form input[type=text],.form input[type=email],.form input[type=tel],.form input[type=number],.form select,.form textarea{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1px solid #D9D2C7;border-radius:10px;padding:.65rem .8rem;transition:border-color .2s,box-shadow .2s}
 .form textarea{min-height:5.5rem;resize:vertical}
@@ -423,6 +428,14 @@ def molles(items):
                   for n, u in items)
     return f'<nav class="molles" aria-label="Ruta de navegació"><ol>{lis}</ol></nav>'
 
+def camps_adreca(obligatori=True):
+    """Carrer, codi postal i població en camps separats (formulari de reserva i cistella).
+    El codi postal admet els formats de la península: 08737, 1000-001 (Portugal) i AD500 (Andorra)."""
+    req = " required" if obligatori else ""
+    return (f'<div class="ple"><label for="f-carrer">Carrer i número *</label><input id="f-carrer" type="text" name="Carrer" autocomplete="address-line1" placeholder="Carrer, número, pis i porta"{req} /></div>'
+            f'<div><label for="f-cp">Codi postal *</label><input id="f-cp" type="text" name="Codi postal" autocomplete="postal-code" maxlength="8" pattern="[0-9]{{5}}|[0-9]{{4}}-?[0-9]{{3}}|[Aa][Dd][0-9]{{3}}" title="Escriu un codi postal vàlid, per exemple 08737"{req} /></div>'
+            f'<div><label for="f-poblacio">Població *</label><input id="f-poblacio" type="text" name="Població" autocomplete="address-level2"{req} /></div>')
+
 def bloc_reserva(b, url):
     """Formulari de reserva (abans de la data de sortida) i de compra (després).
     S'envia a l'endpoint de 'formulari' de l'editorial (per defecte FormSubmit, que reenvia
@@ -471,10 +484,10 @@ def bloc_reserva(b, url):
                   <label><input type="radio" name="Entrega" value="Enviament a domicili" /> {etiqueta_env}</label>
                 </div>
               </fieldset>
-              <div class="ple" data-adreca hidden><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població"></textarea></div>"""
+              <div class="adreca" data-adreca hidden>{camps_adreca(False)}</div>"""
     else:
-        entrega = """<input type="hidden" name="Entrega" value="Enviament a domicili" />
-              <div class="ple"><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població" required></textarea></div>"""
+        entrega = f"""<input type="hidden" name="Entrega" value="Enviament a domicili" />
+              {camps_adreca()}"""
     bloc = _bloc_reserva_html(**locals())
     if a_la_venda:  # ja a la venda: només el text de compra, sense dependre del JavaScript
         cos, sep, js = bloc.partition("<script>")
@@ -500,7 +513,7 @@ def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, pre
               {tipus}
               <div><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
               <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-              <div><label for="f-tel">Telèfon<span data-tel-oblig{'' if not amb_recollida else ' hidden'}> *</span></label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel"{'' if amb_recollida else ' required'} aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda" data-tel-ajuda{' hidden' if amb_recollida else ''}>El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
+              <div><label for="f-tel">Telèfon *</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" required aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda" data-tel-ajuda{' hidden' if amb_recollida else ''}>El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
               <div><label for="f-num">Exemplars *</label><input id="f-num" type="number" name="Exemplars" min="1" max="50" value="1" required /></div>
               {entrega}
               <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si en vols més d'un… explica'ns el que vulguis."></textarea></div>
@@ -519,9 +532,9 @@ def _bloc_reserva_html(b, url, rv, data, endpoint, endpoint_ajax, env, zona, pre
   var rec=s.querySelector("[data-recollida-fins]");
   if(rec){{var lim=new Date(rec.dataset.recollidaFins+"T23:59:59");if(avui>lim){{rec.hidden=true;f.querySelector('input[value="Enviament a domicili"]').checked=true;}}}}
   var adreca=s.querySelector("[data-adreca]");
-  if(adreca){{var ta=adreca.querySelector("textarea");
-  var tel=f.querySelector("#f-tel"),telO=s.querySelector("[data-tel-oblig]"),telA=s.querySelector("[data-tel-ajuda]");
-  var actualitza=function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;ta.required=env;tel.required=env;telO.hidden=!env;telA.hidden=!env;}};
+  if(adreca){{var camps=adreca.querySelectorAll("input");
+  var telA=s.querySelector("[data-tel-ajuda]");
+  var actualitza=function(){{var env=f.querySelector('input[name="Entrega"]:checked').value.indexOf("Enviament")===0;adreca.hidden=!env;camps.forEach(function(x){{x.required=env;x.disabled=!env}});telA.hidden=!env;}};
   actualitza();f.addEventListener("change",actualitza);}}
   if(/[?&]gracies=1/.test(location.search)){{f.hidden=true;gr.hidden=false;}}
   f.addEventListener("submit",function(ev){{
@@ -589,7 +602,7 @@ def generar_llibre(b):
     il = AUTORS.get(b.get("il_lustrador") or "")
     sec = SECCIONS.get(b.get("seccio") or "")
     properament = b.get("estat") == "properament"
-    credit = f"{b['titol']}, de {au['nom']}" + (f" amb il·lustracions de {il['nom']}" if il else "") + ". "
+    credit = f"{b['titol']}, de {signatura(au)}" + (f" amb il·lustracions de {signatura(il)}" if il else "") + ". "
     desc = b["descripcio"] or resum(credit + b["sinopsi"])
     titol = f"{b['titol']} · {b['genere']} en català | Portantveus"
     if len(titol) > 65:
@@ -683,6 +696,7 @@ def generar_autor(a):
             if a.get("foto") else f'<div class="persona-inicials" aria-hidden="true">{e(a.get("inicials", ""))}</div>')
     bio_html = "".join(f"<p>{par}</p>" for par in a["bio"].split("\n\n"))
     molla = ("L'equip", "/#equip") if equip else ("Catàleg", "/#projectes")
+    if signatura(a) != a["nom"]: person["alternateName"] = signatura(a)
     if a.get("xarxes"): person["sameAs"] = a["xarxes"]
     targetes = "".join(targeta(b) for b in propis)
     cos = f"""    <div class="container">
@@ -765,7 +779,7 @@ def generar_cistella():
             <div class="ple"><label for="f-nom">Nom i cognoms *</label><input id="f-nom" type="text" name="Nom" autocomplete="name" required /></div>
             <div><label for="f-email">Correu electrònic *</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
             <div><label for="f-tel">Telèfon *</label><input id="f-tel" type="tel" name="Telèfon" autocomplete="tel" required aria-describedby="f-tel-ajuda" /><small class="ajuda" id="f-tel-ajuda">El necessitem perquè l'empresa de missatgeria pugui contactar amb tu per fer l'entrega.</small></div>
-            <div class="ple"><label for="f-adreca">Adreça d'enviament *</label><textarea id="f-adreca" name="Adreça" autocomplete="street-address" placeholder="Carrer i número, codi postal, població" required></textarea></div>
+            {camps_adreca()}
             <div class="ple"><label for="f-msg">Comentaris</label><textarea id="f-msg" name="Comentaris" placeholder="Si és per regalar, si vols una dedicatòria… explica'ns el que vulguis."></textarea></div>
             <label class="consent ple"><input type="checkbox" name="Consentiment" value="Sí" required /> <span>Accepto que l'editorial Portantveus faci servir aquestes dades només per gestionar aquesta comanda i posar-se en contacte amb mi. No les cedirem a ningú. Pots demanar que les esborrem escrivint a <a href="mailto:{ED['email']}">{ED['email']}</a>.</span></label>
             <button class="btn" type="submit">Envia la comanda</button>

@@ -10,7 +10,9 @@
       "regio": "Barcelona",
       "pais": "ES"
     },
-    "xarxes": [],
+    "xarxes": [
+      "https://www.instagram.com/editorial_portantveus/"
+    ],
     "formulari": "https://formsubmit.co/hola@portantveus.cat"
   },
   "autors": [
@@ -37,6 +39,7 @@
     {
       "slug": "teresa-juve",
       "nom": "Teresa Juvé Acero",
+      "nom_signatura": "Teresa Juvé",
       "carrec": "Escriptora i docent",
       "rol_schema": "Escriptora",
       "foto": "autor-teresa-juve",
@@ -75,7 +78,6 @@
       "edat_max": null,
       "on_comprar": [],
       "seccio": "infants-i-joves",
-      "sense_estoc": true,
       "reserva": {
         "actiu": true,
         "preu": "12,50",

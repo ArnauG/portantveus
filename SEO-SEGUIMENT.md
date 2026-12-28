@@ -68,7 +68,8 @@ Forma única fixada a `_dades/llibres.json` i aplicada a schema, H3, textos alte
 - ✅ Enllaços interns nous: portada → llibres → autors → altres llibres.
 - 👤 **Falten dades:**
   - [ ] URL de les llibreries/botigues on es venen → `on_comprar` a cada llibre (es mostren com a botons i generen `offers`).
-  - [ ] URL reals de les xarxes (Instagram, etc. — a la portada només hi ha "@portantveus") → `editorial.xarxes` (genera `sameAs`) i convertir "@portantveus" de la secció de contacte en enllaç.
+  - [x] Instagram: `@editorial_portantveus`, enllaçat a la secció de contacte i a `editorial.xarxes` (genera `sameAs`).
+  - [ ] URL de la pàgina de Facebook → afegir-la a `editorial.xarxes` i a la secció de contacte.
 
 ### ✅ 2.5 Pàgina 404
 - Nou `404.html` en català, amb el logo, botó a l'inici i enllaços a tots els llibres i al contacte. Enllaços absoluts perquè funcioni a qualsevol ruta. `noindex`.
